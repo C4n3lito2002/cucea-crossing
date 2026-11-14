@@ -1,0 +1,4 @@
+Pon aquí tus fotos a pie del campus (esta carpeta NO se sube a git ni la importa Godot).
+Nombre sugerido:  <lugar>_<qué>_<lado>_<nn>.jpg   ejemplos:
+  L_fachada_este_01.jpg      L_pasillo_pb_02.jpg      modulo-tipo_patio_01.jpg      entrada_andador_03.jpg
+Detalles y lista completa en GUIA_FOTOS_CAMPUS.md (raíz del proyecto).
