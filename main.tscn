@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://yaa50xybso6h"]
+
+[ext_resource type="Script" uid="uid://bqwwhwvbhtowm" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://gvtk0075yisk" path="res://scripts/sdfgi_options.gd" id="1_sdfgi"]
+[ext_resource type="Script" uid="uid://dlbbutb6p14eg" path="res://scripts/sun_controller.gd" id="1_sun"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7dm0k"]
+albedo_color = Color(0.55, 0.55, 0.58, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ig7tw"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7dm0k"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ig7tw"]
+sky_top_color = Color(0.25, 0.45, 0.75, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.85, 1)
+ground_bottom_color = Color(0.3, 0.3, 0.3, 1)
+ground_horizon_color = Color(0.6, 0.6, 0.6, 1)
+
+[sub_resource type="Sky" id="Sky_0xm2m"]
+sky_material = SubResource("ProceduralSkyMaterial_ig7tw")
+
+[sub_resource type="Environment" id="Environment_h2yge"]
+background_mode = 2
+sky = SubResource("Sky_0xm2m")
+ambient_light_source = 2
+sdfgi_enabled = true
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7mycd"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1bvp3"]
+albedo_color = Color(0.2, 0.55, 0.85, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_5vw27"]
+radius = 0.4
+height = 1.8
+
+[node name="Main" type="Node3D" unique_id=1162938951]
+
+[node name="Sol" type="DirectionalLight3D" parent="." unique_id=347392931]
+transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
+shadow_enabled = true
+script = ExtResource("1_sun")
+
+[node name="Terreno" type="StaticBody3D" parent="." unique_id=1667373214]
+
+[node name="Malla" type="MeshInstance3D" parent="Terreno" unique_id=61267801]
+material_override = SubResource("StandardMaterial3D_7dm0k")
+mesh = SubResource("BoxMesh_ig7tw")
+
+[node name="Colision" type="CollisionShape3D" parent="Terreno" unique_id=172753649]
+shape = SubResource("BoxShape3D_7dm0k")
+
+[node name="Ambiente" type="WorldEnvironment" parent="." unique_id=1552273600]
+environment = SubResource("Environment_h2yge")
+
+[node name="Jugador" type="CharacterBody3D" parent="." unique_id=1079575496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5)
+script = ExtResource("1_player")
+
+[node name="Colision" type="CollisionShape3D" parent="Jugador" unique_id=1226882813]
+shape = SubResource("CapsuleShape3D_7mycd")
+
+[node name="Malla" type="MeshInstance3D" parent="Jugador" unique_id=214477586]
+material_override = SubResource("StandardMaterial3D_1bvp3")
+mesh = SubResource("CapsuleMesh_5vw27")
+
+[node name="CameraPivot" type="Node3D" parent="Jugador" unique_id=1282952417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camara3ra" type="Camera3D" parent="Jugador/CameraPivot" unique_id=1285876174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 4)
+current = true
+
+[node name="Camara1ra" type="Camera3D" parent="Jugador/CameraPivot" unique_id=436393650]
+
+[node name="UIOpciones" type="CanvasLayer" parent="." unique_id=1637602751]
+script = ExtResource("1_sdfgi")
+
+[node name="Panel" type="Panel" parent="UIOpciones" unique_id=1043527147]
+visible = false
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 284.0
+offset_bottom = 174.0
+
+[node name="VBox" type="VBoxContainer" parent="UIOpciones/Panel" unique_id=1126762015]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 244.0
+offset_bottom = 138.0
+
+[node name="Titulo" type="Label" parent="UIOpciones/Panel/VBox" unique_id=394187584]
+layout_mode = 2
+text = "Calidad gráfica (SDFGI)"
+
+[node name="SelectorSDFGI" type="OptionButton" parent="UIOpciones/Panel/VBox" unique_id=1239606231]
+custom_minimum_size = Vector2(200, 32)
+layout_mode = 2
+
+[node name="Ayuda" type="Label" parent="UIOpciones/Panel/VBox" unique_id=1319517577]
+layout_mode = 2
+text = "Tab: abrir/cerrar este panel"

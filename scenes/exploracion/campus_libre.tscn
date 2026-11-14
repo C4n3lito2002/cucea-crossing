@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/exploracion/campus_libre.gd" id="1_loc"]
+
+[node name="campus_libre" type="Node3D"]
+script = ExtResource("1_loc")

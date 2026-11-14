@@ -1,0 +1,415 @@
+{
+	"descripcion": "Registro semántico del campus: posiciones de los puntos que usan el juego y la suite E2E (torniquetes, kiosco, ciclopuertos, jardín abierto, puntos de prueba de superficie). Al reubicar edificios con las fotos reales basta editar este archivo y data/campus_layout.json: los sistemas y las pruebas leen de RegistroCampus, no de coordenadas sueltas.",
+	"torniquetes": {
+		"x": -11.1,
+		"z": -5.0
+	},
+	"kiosco": {
+		"descripcion": "Mostrador de café y máquinas expendedoras junto a la palapa «Caffe O Le» (cafetería marcada en el mapa de Apple/oficial). Antes estaba en el cruce central, un lugar inventado.",
+		"nombre": "CAFFE O LE",
+		"x": 27.0,
+		"z": -181.0
+	},
+	"ciclopuertos": [
+		{
+			"id": "entrada",
+			"nombre": "Ciclopuerto · Entrada",
+			"x": -23.0,
+			"z": -9.0
+		},
+		{
+			"id": "ciber",
+			"nombre": "Ciclopuerto · Ciberjardín y CERI",
+			"x": 52.0,
+			"z": -206.5
+		}
+	],
+	"jardin_central": {
+		"x": 40.0,
+		"z": -170.0
+	},
+	"puntos_superficie": {
+		"adoquin": {
+			"x": -70.0,
+			"z": -40.0
+		},
+		"pasto": {
+			"x": 40.0,
+			"z": -170.0
+		},
+		"concreto": {
+			"x": -3.9,
+			"z": -397.0
+		},
+		"tierra": {
+			"x": -120.0,
+			"z": -650.0
+		},
+		"agua": {
+			"x": 155.0,
+			"z": -25.0
+		}
+	},
+	"mobiliario": {
+		"descripcion": "Mobiliario y puntos de identidad del campus (x, z en metros; yaw en grados = rotation.y de la pieza, cuyo frente/cara legible mira a +z local: yaw -90 = mira al oeste, 90 = mira al este; los fotógrafos NPC miran a -z local). Siempre fuera de los andadores para no estorbar a peatones ni scooters.",
+		"letras_cucea": {
+			"nota": "PROVISIONAL: las letras no están marcadas en los mapas 2D; van más al fondo, en la plaza central frente al Ciber Jardín (pendiente: punto exacto del dueño del proyecto).",
+			"x": 40.0,
+			"z": -187.0,
+			"yaw": 0.0,
+			"ancho": 9.0
+		},
+		"fotografos": [
+			{
+				"x": 37.5,
+				"z": -180.0,
+				"yaw": 0.0
+			},
+			{
+				"x": 42.5,
+				"z": -180.0,
+				"yaw": 0.0
+			}
+		],
+		"reciclaje": [
+			{
+				"x": -5.2,
+				"z": -112.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -162.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -218.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -268.0,
+				"yaw": -90.0
+			},
+			{
+				"x": 89.4,
+				"z": -150.0,
+				"yaw": 90.0
+			}
+		],
+		"gacetas": [
+			{
+				"x": -5.2,
+				"z": -130.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -190.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -246.0,
+				"yaw": -90.0
+			},
+			{
+				"x": 89.4,
+				"z": -190.0,
+				"yaw": 90.0
+			}
+		],
+		"bebederos": [
+			{
+				"x": -5.2,
+				"z": -141.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -205.0,
+				"yaw": -90.0
+			},
+			{
+				"x": -5.2,
+				"z": -258.0,
+				"yaw": -90.0
+			},
+			{
+				"x": 89.4,
+				"z": -170.0,
+				"yaw": 90.0
+			}
+		]
+	},
+	"feria": {
+		"descripcion": "Feria / exposición universitaria en el cruce central del andador: dos filas de stands a los lados del andador (fuera de él). Activa de martes a jueves (dias 1-3; lunes = 0) de 10:00 a 17:00.",
+		"dias": [
+			1,
+			2,
+			3
+		],
+		"hora_ini": 10.0,
+		"hora_fin": 17.0,
+		"x_ini": 24.0,
+		"x_fin": 78.0,
+		"z_norte": -100.9,
+		"z_sur": -85.0,
+		"stands_por_lado": 5,
+		"proyectos": [
+			{
+				"titulo": "Tablero de rutas CUCEA",
+				"equipo": "Equipo Lince Data",
+				"resumen": "Un tablero que muestra en tiempo real qué salones están libres y cuál es la ruta más corta para llegar."
+			},
+			{
+				"titulo": "EcoCampus",
+				"equipo": "Club de Sustentabilidad",
+				"resumen": "Sensores de bajo costo que miden el consumo de agua y energía de los módulos y proponen ahorros."
+			},
+			{
+				"titulo": "Chatbot del Kardex",
+				"equipo": "Taller de IA",
+				"resumen": "Un asistente que explica tus asistencias y te recomienda qué materia repasar primero."
+			},
+			{
+				"titulo": "Mercado de libros",
+				"equipo": "Emprendedores TI",
+				"resumen": "Plataforma para intercambiar apuntes y libros usados entre estudiantes de todas las carreras."
+			},
+			{
+				"titulo": "Mapa accesible",
+				"equipo": "Laboratorio de UX",
+				"resumen": "Rutas sin escaleras y con rampas marcadas para recorrer el campus en silla de ruedas."
+			},
+			{
+				"titulo": "Ciberseguridad en casa",
+				"equipo": "Seguridad de la Información",
+				"resumen": "Demostraciones de phishing y buenas prácticas de contraseñas con ejemplos en vivo."
+			},
+			{
+				"titulo": "Finanzas para novatos",
+				"equipo": "Economía aplicada",
+				"resumen": "Simulador de presupuesto mensual para estudiantes con becas, transporte y comida."
+			},
+			{
+				"titulo": "Red Mesh del Ciberjardín",
+				"equipo": "Laboratorio de Redes",
+				"resumen": "Una red inalámbrica en malla que lleva Wi-Fi estable a las palapas y al jardín."
+			},
+			{
+				"titulo": "Datos abiertos Guadalajara",
+				"equipo": "Visualización de Datos",
+				"resumen": "Gráficas interactivas sobre movilidad y calidad del aire en la zona metropolitana."
+			},
+			{
+				"titulo": "Robot repartidor de café",
+				"equipo": "Proyecto integrador",
+				"resumen": "Un robot de mostrador que lleva pedidos del kiosco a las mesas. Todavía choca con las sillas."
+			}
+		]
+	},
+	"ensayo": {
+		"descripcion": "Ensayo de cuerdas en el Piso 1 (Arte y Cultura) del Edificio Smart, de 16:00 a 18:30. Posiciones locales al interior (x, z); los músicos y el atril se definen en el marco del escenario (dx hacia atrás, dz a lo largo de la fila) y giro_deg los orienta hacia el público.",
+		"edificio": "smart",
+		"piso": 1,
+		"giro_deg": 90.0,
+		"hora_ini": 16.0,
+		"hora_fin": 18.5,
+		"escenario_local": {"x": -3.0, "z": -1.2},
+		"musicos": [
+			{
+				"inst": "violin",
+				"dx": 0.0,
+				"dz": -2.4
+			},
+			{
+				"inst": "violin",
+				"dx": 0.2,
+				"dz": -1.3
+			},
+			{
+				"inst": "viola",
+				"dx": 0.4,
+				"dz": -0.2
+			},
+			{
+				"inst": "viola",
+				"dx": 0.2,
+				"dz": 0.9
+			},
+			{
+				"inst": "violonchelo",
+				"dx": 0.6,
+				"dz": 2.0
+			},
+			{
+				"inst": "contrabajo",
+				"dx": 0.9,
+				"dz": 3.2
+			}
+		]
+	},
+	"tienda_lince": {
+		"descripcion": "Stand 'Tienda Lince': canje de Puntos Lince. yaw -90 = el frente mira al oeste (+z local = frente).",
+		"x": 57.0,
+		"z": -194.0,
+		"yaw": -90.0
+	},
+	"encargos": {
+		"descripcion": "Compañeros de campus con encargos rápidos (x, z en metros; yaw como el mobiliario). Los destinos de entrega son salones/lugares que entiende la guía del campus.",
+		"companeros": [
+			{
+				"id": "reportero",
+				"nombre": "Reportero de la Gaceta",
+				"x": -3.2,
+				"z": -133.5,
+				"yaw": 90.0
+			},
+			{
+				"id": "companero",
+				"nombre": "Compañero en apuros",
+				"x": 38.0,
+				"z": -197.0,
+				"yaw": 0.0
+			},
+			{
+				"id": "asistente_ceri",
+				"nombre": "Asistente del CERI",
+				"x": 84.0,
+				"z": -262.0,
+				"yaw": 90.0
+			}
+		],
+		"entrega": {
+			"destino": "K-101",
+			"segundos": 75.0,
+			"radio": 2.6,
+			"rotacion": [
+				{"destino": "K-101", "segundos": 75.0, "nota": "planta baja: scooter por el andador hasta la puerta"},
+				{"destino": "H-201", "segundos": 95.0, "nota": "piso 2: scooter hasta el pie del módulo H, a pie por la escalera del patio"},
+				{"destino": "B-301", "segundos": 95.0, "nota": "piso 3: scooter hasta el pie del módulo B, a pie por la escalera del patio"}
+			]
+		},
+		"nodos_sync": [
+			{
+				"id": "nodo_a",
+				"nombre": "Nodo A · Torre Smart",
+				"x": -1.0,
+				"z": -110.0
+			},
+			{
+				"id": "nodo_b",
+				"nombre": "Nodo B · Jardín central",
+				"x": 46.0,
+				"z": -182.0
+			}
+		],
+		"recompensas": {
+			"foto": 20,
+			"entrega": 25,
+			"entrega_rapida": 10,
+			"sync": 20
+		}
+	},
+	"elementos": {
+		"descripcion": "Interruptores de decoración y eventos: pon false para apagar un elemento sin tocar código (el campus se arma sin él), o edita sus coordenadas en su propia sección. Todo lo que no esté listado queda encendido.",
+		"autobus": true,
+		"feria": false,
+		"ensayo_musicos": true,
+		"cancha": true,
+		"cartas": true,
+		"encargos": false,
+		"tienda_lince": false,
+		"globos_charla": true,
+		"fotografos_npc": true,
+		"repartidores_scooter": true,
+		"letras_cucea": true
+	},
+	"spawn_inicio": {
+		"descripcion": "Dónde aparece el jugador al empezar: afuera, en la banqueta del Periférico, entre la parada del camión y el acceso, mirando hacia la entrada (yaw en grados; 0 = mira a −z).",
+		"x": -23.5,
+		"z": 2.0,
+		"yaw": -82.0
+	},
+	"banqueta": {
+		"descripcion": "Piso y muros invisibles de la banqueta exterior del Periférico (z 0 a 3.1) para poder caminar afuera antes de entrar; la calle (asfalto) queda cerrada.",
+		"x_min": -62.0,
+		"x_max": 42.0,
+		"z_min": 0.0,
+		"z_max": 3.1
+	},
+	"acceso": {
+		"descripcion": "Acceso principal: 6 torniquetes con barrera cerrada; solo se abren con la Credencial Digital de la app Lince (O › Credencial, o la tecla C frente al lector). Separación de 1.3 m entre pasos.",
+		"pasos": 6,
+		"separacion": 1.3,
+		"segundos_abierto": 6.0
+	},
+	"cafeterias": [
+		{"nombre": "Cafetería de los cholos", "x": 108.0, "z": -177.0, "yaw": 90.0, "nota": "Ícono de Apple Maps junto al módulo F (posición aproximada)."},
+		{"nombre": "Ulises pizzas", "x": 108.0, "z": -150.0, "yaw": 90.0, "nota": "Ícono de Apple Maps entre los módulos E y D (posición aproximada)."},
+		{"nombre": "Tacos Don Atlas", "x": 190.0, "z": -66.0, "yaw": 180.0, "nota": "Ícono de Apple Maps en el patio entre los módulos A y B (posición aproximada)."},
+		{"nombre": "The Coffee", "x": 61.0, "z": -105.0, "yaw": 0.0, "nota": "PROVISIONAL: ícono «The Coffee» de la captura de Apple Maps (mapas cucea/captura_02.png). Posición interpolada con las anclas Caffe O Le (27, -181) y Tacos Don Atlas (190, -66): ≈1.49 m/px en ambos ejes."}
+	],
+	"smart": {
+		"descripcion": "Edificio Smart (Torre Smart, punto 6 del mapa oficial, entre las cafeterías del pasillo de la entrada y el Ciber Jardín). 6 niveles: planta baja (comedor a la izquierda, recepción y elevador a la derecha), piso 1 Arte y Cultura (orquesta, piano, salón vacío y terraza grande), pisos 2-5 de oficinas; en el piso 3 están las coordinaciones de carreras. El interior mide 26 × 20 m.",
+		"pisos": 6,
+		"giro_deg": 20.0,
+		"giro_nota": "Torre Smart (6) y Restaurante Escuela (13) forman en el mapa oficial un solo bloque blanco girado ≈20° (largo hacia el noreste) entre cuatro palapas, con iconos de elevadores y rampas en sus extremos. Giro APROXIMADO medido a ojo en el mapa: provisional.",
+		"alto_piso": 3.6,
+		"ancho": 26.0,
+		"fondo": 20.0,
+		"puerta_dz": -11.3,
+		"coordinadores": {"hora_ini": 8.0, "hora_fin": 18.0, "dias": [0, 1, 2, 3, 4]},
+		"coordinaciones": [
+			{"nombre": "Tecnologías de la Información", "coordinador": "Coord. Lic. en Tecnologías de la Información"},
+			{"nombre": "Administración", "coordinador": "Coord. Lic. en Administración"},
+			{"nombre": "Administración Financiera y Sistemas", "coordinador": "Coord. Lic. en Administración Financiera y Sistemas"},
+			{"nombre": "Contaduría Pública", "coordinador": "Coord. Lic. en Contaduría Pública"},
+			{"nombre": "Economía", "coordinador": "Coord. Lic. en Economía"},
+			{"nombre": "Mercadotecnia", "coordinador": "Coord. Lic. en Mercadotecnia"},
+			{"nombre": "Negocios Internacionales", "coordinador": "Coord. Lic. en Negocios Internacionales"},
+			{"nombre": "Recursos Humanos", "coordinador": "Coord. Lic. en Recursos Humanos"}
+		]
+	},
+	"parada_transporte": {
+		"descripcion": "Parada de transporte universitario justo afuera de los torniquetes, sobre la banqueta del Periférico (el asfalto del Periférico va de z 3 a 22). El autobús pasa por el carril (carril_z) de x_ini a x_fin, se detiene en la parada y sigue.",
+		"x": -31.0,
+		"z": 1.7,
+		"yaw": 0.0,
+		"carril_z": 7.6,
+		"x_ini": -190.0,
+		"x_fin": 150.0,
+		"periodo_s": 75.0,
+		"parada_s": 8.0,
+		"velocidad": 9.0,
+		"ruta": "RUTA 380 · CUCEA",
+		"bajan": 3,
+		"suben": 2,
+		"hora_ini": 6.0,
+		"hora_fin": 22.0
+	},
+	"cancha_deportiva": {
+		"descripcion": "Cancha multiusos de basquetbol/voleibol sobre la cancha Basquetbol del layout (tenis_2). Largo en z. Tableros en los dos extremos; el balón está junto a la banca.",
+		"x": 20.6,
+		"z": -397.4,
+		"yaw": 0.0,
+		"ancho": 15.0,
+		"largo": 28.0,
+		"tiros_para_premio": 3,
+		"puntos": 15,
+		"balon": {"dx": 4.2, "dz": 11.0}
+	},
+	"palapa_cartas": {
+		"descripcion": "Mesa de Cartas Lince junto a una palapa con estudiantes (horario de palapas).",
+		"palapa": "palapa_e",
+		"x": 87.0,
+		"z": -178.1,
+		"yaw": 90.0,
+		"hora_ini": 9.0,
+		"hora_fin": 20.0,
+		"rondas": 3,
+		"puntos": 12
+	}
+}

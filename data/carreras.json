@@ -1,0 +1,13 @@
+{
+ "nota": "Lista PROVISIONAL de licenciaturas de CUCEA (las mallas curriculares son datos aparte, aún sin cargar). Solo Tecnologías de la Información está disponible por ahora.",
+ "carreras": [
+  {"id": "ti", "nombre": "Tecnologías de la Información", "disponible": true},
+  {"id": "adm", "nombre": "Administración", "disponible": false},
+  {"id": "afs", "nombre": "Administración Financiera y Sistemas", "disponible": false},
+  {"id": "cp", "nombre": "Contaduría Pública", "disponible": false},
+  {"id": "eco", "nombre": "Economía", "disponible": false},
+  {"id": "mkt", "nombre": "Mercadotecnia", "disponible": false},
+  {"id": "ni", "nombre": "Negocios Internacionales", "disponible": false},
+  {"id": "rh", "nombre": "Recursos Humanos", "disponible": false}
+ ]
+}
