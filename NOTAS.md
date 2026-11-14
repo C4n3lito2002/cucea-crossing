@@ -434,3 +434,7 @@ Cris envió dos videos más (Safari, sin coordenadas) del pasillo principal y de
 - Smart: pasillo central al balcón, oficinas de 3.8 m con puerta de 1.5 m, pisos 2/4/5 con oficinas genéricas provisionales, 8 coordinaciones desde `carreras.json`.
 - Mapa: Torre Smart y Restaurante Escuela girados 20° (bloque único del mapa oficial); «The Coffee» agregada (provisional).
 - E2E: 877 comprobaciones (puertas sin tapiar, caminata por la puerta de una oficina y por el pasillo al balcón).
+
+## Inicio en la entrada principal y salida libre (14-nov-2026)
+- El jugador aparece en la ENTRADA PRINCIPAL (`spawn_inicio` x −11.1, z 1.6, mirando al campus): bajo el pórtico y de frente a los 6 torniquetes.
+- **Salida libre**: desde adentro, un sensor abre la barrera del paso al que el jugador se acerca (sin credencial); los rótulos se leen del lado correcto (antes «Credencial Lince (O)» se veía al revés desde adentro). Solo la entrada principal es salida: las puertas vehiculares (6, 1, La Grana, Posgrados) siguen cerradas con muros invisibles. E2E: 878 comprobaciones.

@@ -38,6 +38,8 @@ func _ready() -> void:
 		c.current = true
 		for i in 6:
 			await get_tree().process_frame
+		get_tree().paused = false   # (si la ventana pierde el foco el juego abre el menú de pausa)
+		PauseMenu.visible = false
 		await get_tree().create_timer(0.5).timeout
 		get_viewport().get_texture().get_image().save_png("/Users/cris/Desktop/cucea-crossing-claude/docs/depuracion_%s.png" % partes[0])
 		print("SHOT ", partes[0])

@@ -328,10 +328,10 @@
 		"letras_cucea": true
 	},
 	"spawn_inicio": {
-		"descripcion": "Dónde aparece el jugador al empezar: afuera, en la banqueta del Periférico, entre la parada del camión y el acceso, mirando hacia la entrada (yaw en grados; 0 = mira a −z).",
-		"x": -23.5,
-		"z": 2.0,
-		"yaw": -82.0
+		"descripcion": "Dónde aparece el jugador al empezar: en la ENTRADA PRINCIPAL del Periférico, bajo el pórtico y de frente a los 6 torniquetes (yaw en grados; 0 = mira a −z, hacia el campus).",
+		"x": -11.1,
+		"z": 1.6,
+		"yaw": 0.0
 	},
 	"banqueta": {
 		"descripcion": "Piso y muros invisibles de la banqueta exterior del Periférico (z 0 a 3.1) para poder caminar afuera antes de entrar; la calle (asfalto) queda cerrada.",

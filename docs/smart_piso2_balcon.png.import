@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fppku8rhp504"
-path="res://.godot/imported/depuracion_L_escalera.png-a2413b1933b16fd68c3d2db9c4365259.ctex"
+uid="uid://cstyytylwbkf3"
+path="res://.godot/imported/smart_piso2_balcon.png-8c824253ac37e722fff60ed72f3b2b41.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/depuracion_L_escalera.png"
-dest_files=["res://.godot/imported/depuracion_L_escalera.png-a2413b1933b16fd68c3d2db9c4365259.ctex"]
+source_file="res://docs/smart_piso2_balcon.png"
+dest_files=["res://.godot/imported/smart_piso2_balcon.png-8c824253ac37e722fff60ed72f3b2b41.ctex"]
 
 [params]
 

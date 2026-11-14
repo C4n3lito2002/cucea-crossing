@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkk6ulpaufvgv"
-path="res://.godot/imported/depuracion_A_escalera.png-a11890f05cf1ecde6056f4dd229e73d3.ctex"
+uid="uid://dtdi8bypnj6wc"
+path="res://.godot/imported/smart_restaurante_bloque_aereo.png-4c79ba25dd521f10e7042e329354b1db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/depuracion_A_escalera.png"
-dest_files=["res://.godot/imported/depuracion_A_escalera.png-a11890f05cf1ecde6056f4dd229e73d3.ctex"]
+source_file="res://docs/smart_restaurante_bloque_aereo.png"
+dest_files=["res://.godot/imported/smart_restaurante_bloque_aereo.png-4c79ba25dd521f10e7042e329354b1db.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqaixxq6gh134"
-path="res://.godot/imported/depuracion_N124.png-d7ee87525d7119852f2dc7fe56f1690a.ctex"
+uid="uid://c7s8yr2hwcn05"
+path="res://.godot/imported/salida_libre_desde_adentro.png-a93dd8530e19f48ff708561755ae2a57.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/depuracion_N124.png"
-dest_files=["res://.godot/imported/depuracion_N124.png-d7ee87525d7119852f2dc7fe56f1690a.ctex"]
+source_file="res://docs/salida_libre_desde_adentro.png"
+dest_files=["res://.godot/imported/salida_libre_desde_adentro.png-a93dd8530e19f48ff708561755ae2a57.ctex"]
 
 [params]
 

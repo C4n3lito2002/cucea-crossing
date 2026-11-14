@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t0kxv4mim6ca"
-path="res://.godot/imported/depuracion_M125.png-22a480064b2a572896d4d672cd814416.ctex"
+uid="uid://bluycaashfysk"
+path="res://.godot/imported/smart_piso3_oficina_coordinacion.png-378b5f8c549341209a73311e7323d9e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/depuracion_M125.png"
-dest_files=["res://.godot/imported/depuracion_M125.png-22a480064b2a572896d4d672cd814416.ctex"]
+source_file="res://docs/smart_piso3_oficina_coordinacion.png"
+dest_files=["res://.godot/imported/smart_piso3_oficina_coordinacion.png-378b5f8c549341209a73311e7323d9e9.ctex"]
 
 [params]
 

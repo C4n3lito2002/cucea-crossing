@@ -1465,6 +1465,18 @@ func run() -> void:
 		GameUI._lince.toggle()
 	check(acc.escaneos > esc_a, "la credencial se acerca al lector y el paso se valida (escaneos %d)" % acc.escaneos)
 	pj3.global_position = Vector3(tq_a.x + offs_a[1], 0.95, tq_a.z - 3.0)
+	# SALIDA: desde adentro la barrera se abre sola (sin credencial) y el jugador sale del campus caminando
+	pj3.velocity = Vector3.ZERO
+	pj3.rotation.y = PI
+	await frames(6)
+	var esc_s := acc.escaneos
+	Input.action_press("move_forward")
+	await get_tree().create_timer(2.8).timeout
+	Input.action_release("move_forward")
+	await frames(3)
+	check(pj3.global_position.z > tq_a.z + 1.0 and acc.escaneos == esc_s and acc.salidas_libres > 0, "SALIDA: el jugador sale por los torniquetes sin credencial (z %.1f, sensor %d)" % [pj3.global_position.z, acc.salidas_libres])
+	pj3.global_position = Vector3(tq_a.x + offs_a[1], 0.95, tq_a.z - 3.0)
+	pj3.rotation.y = 0.0
 	var antes_est := acc.pases_estudiantes
 	var gt: Dictionary = est._grupos[0]
 	if not gt["activo"]:

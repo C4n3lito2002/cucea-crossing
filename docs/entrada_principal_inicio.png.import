@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rwhrcllldjkj"
-path="res://.godot/imported/depuracion_G126.png-3e146c03e504ddfd7c070b4e4b5a54d9.ctex"
+uid="uid://b65nj5dbqbv8i"
+path="res://.godot/imported/entrada_principal_inicio.png-598cccd149351d872c4f7462332ca401.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/depuracion_G126.png"
-dest_files=["res://.godot/imported/depuracion_G126.png-3e146c03e504ddfd7c070b4e4b5a54d9.ctex"]
+source_file="res://docs/entrada_principal_inicio.png"
+dest_files=["res://.godot/imported/entrada_principal_inicio.png-598cccd149351d872c4f7462332ca401.ctex"]
 
 [params]
 

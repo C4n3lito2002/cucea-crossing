@@ -21,6 +21,7 @@ var pases_jugador := 0
 var pases_estudiantes := 0
 var ultimo_paso := -1
 var escaneos := 0              # credenciales aceptadas
+var salidas_libres := 0        # cuadros en que el sensor de salida abrió una barrera para el jugador
 var intentos_bloqueados := 0   # veces que el jugador chocó con una barrera cerrada
 var zonas_lector: Array[InteractionZone] = []
 var barreras: Array[StaticBody3D] = []
@@ -134,7 +135,8 @@ func _ready() -> void:
 	# muros de reja a los lados: la fila no se puede rodear (del pórtico a un poco más allá de los torniquetes)
 	for lado in [-1.0, 1.0]:
 		_caja("RejaAcceso", Vector3(float(lado) * (ancho_fila / 2.0 + 0.2), 1.1, 1.3), Vector3(0.12, 2.2, 5.6), Color(0.9, 0.9, 0.92), true, 0.0, 0.5)
-	_texto("Credencial Lince · app (O)", Vector3(0.0, 1.55, 0.52), 44, 0.0, Color(0.7, 0.9, 1.0), 0.0055)
+	_texto("Credencial Lince · app (O)", Vector3(0.0, 1.55, 0.52), 44, 0.0, Color(0.7, 0.9, 1.0), 0.0055).double_sided = false   # (no se ve al revés desde adentro)
+	_texto("SALIDA LIBRE · el sensor abre la barrera", Vector3(0.0, 1.55, -0.52), 44, 180.0, Color(0.7, 1.0, 0.8), 0.0055).double_sided = false   # se lee desde adentro del campus
 	_caja("LetreroAcceso", Vector3(0, 2.4, 0.0), Vector3(ancho_fila + 0.4, 0.4, 0.06), Color(0.05, 0.1, 0.28), false, 0.0)
 	_texto("ACCESO CUCEA", Vector3(0, 2.4, 0.06), 56, 0.0, Color.WHITE, 0.006)
 	_caja("LetreroAccesoPostW", Vector3(-ancho_fila / 2.0 - 0.1, 1.2, 0.0), Vector3(0.1, 2.4, 0.1), Color(0.3, 0.3, 0.33), false)
@@ -239,6 +241,7 @@ func _process(delta: float) -> void:
 		_barras[i].rotation.z = lerpf(_barras[i].rotation.z, deg_to_rad(88.0) if verde else 0.0, clampf(delta * 12.0, 0.0, 1.0))
 		(barreras[i].get_child(0) as CollisionShape3D).disabled = _t_jugador[i] > 0.0   # abierta solo con credencial
 	if location.player != null:
+		_salida_libre()
 		_vigilar(location.player.global_position, -1, true)
 		_aviso_bloqueo()
 	if estudiantes != null:
@@ -250,6 +253,17 @@ func _process(delta: float) -> void:
 				continue
 			for m in g["miembros"]:
 				_vigilar((m as AvatarNPC).global_position, (m as AvatarNPC).get_instance_id(), false)
+
+## SALIDA LIBRE: desde adentro (lado norte de la fila) el sensor de salida abre la barrera del paso al que se acerca el jugador, sin credencial.
+func _salida_libre() -> void:
+	var p: Vector3 = location.player.global_position
+	if p.z > centro.z - 0.2 or p.z < centro.z - 1.8 or absf(p.x - centro.x) > PED_DER[n_pasos - 1] + 0.2:
+		return
+	for i in n_pasos:
+		if absf((p.x - centro.x) - float(PASOS[i])) < 0.8:
+			_t_jugador[i] = maxf(_t_jugador[i], 1.0)
+			_t_luz[i] = maxf(_t_luz[i], 1.0)
+			salidas_libres += 1
 
 ## Si el jugador empuja una barrera cerrada, un aviso le recuerda usar la credencial.
 func _aviso_bloqueo() -> void:
