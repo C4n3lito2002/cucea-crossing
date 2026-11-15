@@ -138,7 +138,7 @@ func _pisos(lay: Dictionary, cx_o: float, cx_e: float, a_o: float, a_e: float) -
 			var lejos: float = float(m["x_min"]) if fila == "oeste" else float(m["x_max"])
 			var largo := absf(lejos - x_a)
 			for lado in [-1.0, 1.0]:
-				var ua: float = largo * (0.62 if lado > 0.0 else 0.38)
+				var ua: float = CampusReal.ua_escalera(lado, largo)
 				var oz: float = zc + lado * (fondo / 2.0 + galeria / 2.0)
 				var li := int(lado)
 				var pos_uv := func(u: float, v: float, y: float) -> Vector3:

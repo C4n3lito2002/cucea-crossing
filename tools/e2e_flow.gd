@@ -582,7 +582,7 @@ func run() -> void:
 	var mh := CampusReal.modulo("H")
 	var mi := CampusReal.modulo("I")
 	var largo_barra := 100.0
-	var ua := largo_barra * 0.62
+	var ua := CampusReal.ua_escalera(1.0, largo_barra)
 	pe.global_position = pu(mh, 1.0, ua - 2.0, 8.9, 0.9)
 	pe.velocity = Vector3.ZERO
 	await frames(10)
@@ -887,7 +887,7 @@ func run() -> void:
 	check(y_max > 7.0, "el paseo aleatorio de un grupo sube hasta el piso 3 por las escaleras (y máx %.1f)" % y_max)
 	# placas de aula 3D
 	var placas := campus.get_node("PlacasAula") as PlacasAula
-	check(placas.total() > 600, "puertas de salón con placa de código (%d)" % placas.total())
+	check(placas.total() == 378, "puertas de salón con placa de código: 27 por edificio x 14 = 378 (%d)" % placas.total())
 	placas.actualizar(Vector3(cara_h - 1.5, 3.9, float(mod_h["z_center"])))
 	var rx := RegEx.create_from_string("^[A-N]-[123][0-9][0-9]$")
 	var buenos := 0
@@ -1093,7 +1093,7 @@ func run() -> void:
 	for k_p in plc.total():
 		var dp := plc.dato(k_p)
 		var cod_p: String = dp["texto"]
-		if cod_p.begins_with("H-1") and (dp["n"] as Vector3).x > 0.5 and ctrl.hay_clase(cod_p):
+		if cod_p.begins_with("H-1") and ctrl.hay_clase(cod_p):
 			idx_puerta = k_p
 			break
 	check(idx_puerta >= 0, "hay una puerta de la espina de H con clase activa a las 10:00")
@@ -1403,14 +1403,14 @@ func run() -> void:
 	check(zonas_l.size() >= 5, "butacas libres del Aula Magna con '[E] Tomar asiento' (%d)" % zonas_l.size())
 	await ctrl.salir()
 	# letreros de módulos con luz de acento
-	check(campus.get_node_or_null("LetreroMod_H") != null and campus.get_node_or_null("LetreroMod_A") != null, "letreros de módulo con placa azul de alto contraste")
+	check(campus.get_node_or_null("LetreroMod_H") == null and campus.get_node_or_null("LetreroMod_A") == null, "una sola identificación por módulo: ya no hay rótulo oscuro duplicado")
 	TimeManager.hour = 22.0
 	campus.ciclo.actualizar()
 	var acentos_on := 0
 	for r_e in campus.ciclo.luces_emisivas:
 		if r_e["energia"] == 2.6 and (r_e["mat"] as StandardMaterial3D).emission_energy_multiplier > 1.0:
 			acentos_on += 1
-	check(acentos_on >= 14, "de noche se encienden las luces de acento de módulos y edificios (%d)" % acentos_on)
+	check(acentos_on >= 8, "de noche se encienden las luces de acento de módulos y edificios (%d)" % acentos_on)
 	TimeManager.hour = 10.0
 	campus.ciclo.actualizar()
 	# --- torniquetes con credencial
@@ -2699,17 +2699,67 @@ func run() -> void:
 			if not npc_r9:
 				return String(par_r9.name)
 		return ""
-	var mh_r9 := CampusReal.modulo("H")
-	var cara_r9: float = mh_r9["x_max"]
+	# Ronda 10: pasillos centrales (espina) de 5 m, libres en los 3 pisos de PUNTA A PUNTA de las dos filas y con 3 carriles de 0.8 m a la vez
 	var bloqueos_r9: Array[String] = []
-	for piso_r9 in 3:   # planta baja, balcón del piso 2 y balcón del piso 3
-		var z_r9 := -96.0
-		while z_r9 > -200.0:
-			var b_r9: String = libre_r9.call(Vector3(cara_r9 - 1.1, piso_r9 * 3.6, z_r9))
-			if b_r9 != "":
-				bloqueos_r9.append("p%d z=%.1f %s" % [piso_r9 + 1, z_r9, b_r9])
-			z_r9 -= 0.5
-	check(bloqueos_r9.is_empty(), "pasillo H-I-J-K libre de corrido en los 3 pisos, cruzando cada torre (%d bloqueos: %s)" % [bloqueos_r9.size(), str(bloqueos_r9.slice(0, 4))])
+	var lay_r10 := CampusReal.layout()
+	for fila_r10 in ["oeste", "este"]:
+		var zs_r10: Array[float] = []
+		var cara_r10 := 0.0
+		for m_r10 in lay_r10["modulos"]:
+			if m_r10["row"] == fila_r10:
+				zs_r10.append(float(m_r10["z_center"]))
+				cara_r10 = float(m_r10["x_max"]) if fila_r10 == "oeste" else float(m_r10["x_min"])
+		var dir_r10 := 1.0 if fila_r10 == "oeste" else -1.0
+		var z_ini_r10: float = zs_r10.max() + 6.0
+		var z_fin_r10: float = zs_r10.min() - 6.5
+		for carril_r10 in [1.0, 2.5, 4.0]:
+			for piso_r9 in 3:   # planta baja, balcón del piso 2 y balcón del piso 3
+				var z_r9 := z_ini_r10
+				while z_r9 > z_fin_r10:
+					var b_r9: String = libre_r9.call(Vector3(cara_r10 - dir_r10 * carril_r10, piso_r9 * 3.6, z_r9))
+					if b_r9 != "":
+						bloqueos_r9.append("%s p%d x+%.1f z=%.1f %s" % [fila_r10, piso_r9 + 1, carril_r10, z_r9, b_r9])
+					z_r9 -= 0.5
+	check(bloqueos_r9.is_empty(), "espina de 5 m libre de punta a punta (2 filas x 3 pisos x 3 carriles; %d bloqueos: %s)" % [bloqueos_r9.size(), str(bloqueos_r9.slice(0, 4))])
+	# galerías de las barras: del balcón de la espina por el paso hasta el extremo libre, pisos 2 y 3, los 14 módulos y sus 2 lados
+	var bloq_gal: Array[String] = []
+	for m_g in lay_r10["modulos"]:
+		var oeste_g: bool = m_g["row"] == "oeste"
+		var cara_g: float = float(m_g["x_max"]) if oeste_g else float(m_g["x_min"])
+		var lejos_g: float = float(m_g["x_min"]) if oeste_g else float(m_g["x_max"])
+		var dir_g := 1.0 if oeste_g else -1.0
+		for lado_g in [-1.0, 1.0]:
+			var oz_g: float = float(m_g["z_center"]) + lado_g * (12.4 / 2.0 + 0.9)
+			for piso_g in [1, 2]:
+				var x_g: float = cara_g - dir_g * 2.5
+				while (x_g - (lejos_g + dir_g * 1.5)) * dir_g > 0.0:
+					var bg_r: String = libre_r9.call(Vector3(x_g, piso_g * 3.6, oz_g))
+					if bg_r != "":
+						bloq_gal.append("%s%s p%d x=%.1f %s" % [m_g["id"], "N" if lado_g < 0.0 else "S", piso_g + 1, x_g, bg_r])
+					x_g -= dir_g * 1.0
+	check(bloq_gal.is_empty(), "galerías de los 14 módulos transitables del balcón de la espina al extremo en los pisos 2 y 3 (%d bloqueos: %s)" % [bloq_gal.size(), str(bloq_gal.slice(0, 4))])
+	# salones: exactamente 9 por piso y módulo, 101-109 / 201-209 / 301-309
+	var cuenta_s := {}
+	var fuera_s: Array[String] = []
+	for i_s2 in campus.placas_aula.total():
+		var cod_s: String = campus.placas_aula.dato(i_s2)["texto"]
+		var piso_s := int(cod_s.substr(2, 1))
+		var num_s := int(cod_s.substr(3, 2))
+		cuenta_s["%s%d" % [cod_s.substr(0, 1), piso_s]] = int(cuenta_s.get("%s%d" % [cod_s.substr(0, 1), piso_s], 0)) + 1
+		if piso_s < 1 or piso_s > 3 or num_s < 1 or num_s > 9:
+			fuera_s.append(cod_s)
+	var malos_s := 0
+	for k_s in cuenta_s:
+		if int(cuenta_s[k_s]) != 9:
+			malos_s += 1
+	check(fuera_s.is_empty() and malos_s == 0 and cuenta_s.size() == 42, "9 salones por piso en los 14 edificios (42 pisos; fuera de rango: %s; pisos mal: %d)" % [str(fuera_s.slice(0, 4)), malos_s])
+	check(campus.get_node_or_null("Torre_H_O") == null and campus.get_node_or_null("TorreDintel_H_O") == null, "sin torre ni dintel de cemento que simule una puerta")
+	# pisos: la franja pegada a las arcadas, el cruce central y el módulo A llevan loseta (sin pasto)
+	var sin_piso: Array[String] = []
+	for pt_r10 in [Vector3(101.5, 0, -130.0), Vector3(101.5, 0, -90.0), Vector3(95.0, 0, -40.0), Vector3(95.0, 0, -37.0), Vector3(-17.0, 0, -200.0), Vector3(-17.0, 0, -100.0), Vector3(90.0, 0, -92.0), Vector3(-5.5, 0, -92.0)]:
+		if campus.superficie_en(pt_r10) != "loseta":
+			sin_piso.append("%s=%s" % [str(pt_r10), campus.superficie_en(pt_r10)])
+	check(sin_piso.is_empty(), "el piso continúa junto a las arcadas, en el cruce central y en el módulo A (%s)" % str(sin_piso))
 	var bloq_kf: Array[String] = []
 	var x_r9 := -8.0
 	while x_r9 < 92.0:

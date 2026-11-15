@@ -487,7 +487,7 @@
   },
   {
    "id": "andador_oeste",
-   "x0": -16.1,
+   "x0": -17.5,
    "z0": -304.5,
    "x1": -6.1,
    "z1": -92.9,
@@ -495,17 +495,17 @@
   },
   {
    "id": "cruce_central",
-   "x0": -4.6,
+   "x0": -6.1,
    "z0": -96.9,
-   "x1": 89.0,
+   "x1": 90.5,
    "z1": -88.9
   },
   {
    "id": "andador_este",
    "x0": 90.5,
    "z0": -277.3,
-   "x1": 100.5,
-   "z1": -45.2,
+   "x1": 102.5,
+   "z1": -36.0,
    "nota": "junto a las caras poniente de A-G; ronda 9: se prolonga al norte hasta el conector del CERI (antes terminaba en seco frente al módulo G)."
   },
   {
@@ -856,7 +856,7 @@
   "largo_barra_este_m": 105.0,
   "evidencia": "captura_09.png (Edificio C ≈117 m de punta a punta con la barra de 24 m = 128 px); costado_02.png (patios ≈23 m entre ejes, barras ≈15-19 m); Nombres edificios.png (espina vertical en el extremo hacia la plaza central)",
   "fondo_espina_aulas_m": 7.0,
-  "galeria_espina_m": 3.0,
+  "galeria_espina_m": 5.0,
   "separacion_columnas_m": 4.2,
   "separacion_puertas_m": 8.4
  },

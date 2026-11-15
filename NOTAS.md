@@ -463,3 +463,21 @@ Cris envió dos videos más (Safari, sin coordenadas) del pasillo principal y de
 - **E2E: 889 comprobaciones, 0 fallas, ~87 s.** Nuevas: la lluvia usa mapa de alturas con ocultar-al-tocar, pasillo H-K libre en 3 pisos, camino K-F transitable y de loseta, barda continua hasta x 90,
   seto continuo con 4 aberturas, ningún letrero con «Edificio» (28 letras), sin techo rojo ni baños, ciclopuerto y letras en su sitio.
 - Pendiente / dudas: posición exacta de las letras y trazo exacto de la barda hasta B (estimados); «QCA» se interpretó como el andador techado de la entrada (no aparece en ningún documento del proyecto); el bloqueo del H.
+
+## Ronda 10: limpieza de edificios (14-nov-2026)
+- **Torres de escalera eliminadas** (`_torre_escalera`): el bloque macizo (ronda ≤8) y el «marco» con dintel (ronda 9) parecían una puerta falsa de cemento y cortaban el pasillo. Ya no hay caja: quedan los
+  dos tramos de escalera y los descansos. También se quitaron la **jardinera verde** bajo la escalera y los **bancos de lockers** de la arcada (el bloque gris que sobresalía en la fachada).
+- **Una sola identificación por edificio**: se eliminó el rótulo oscuro con la letra (`LetreroMod_*`, con su franja de acento); se conserva la placa azul con la letra, ahora por delante de la viga del borde
+  (la viga de la ronda 9 la tapaba y cortaba la letra).
+- **Pasillos centrales de 5 m** (`galeria_espina_m` 3 → 5): arcada y balcones de los pisos 2 y 3 caben 3 personas de frente (E2E con 3 carriles de 0.8 m, 2 filas × 3 pisos, de punta a punta).
+- **Barandales completos**: cabeceras de los descansos (antes solo con colisión, se veían cortadas), extremo libre de cada galería de barra (idem) y cabeceras de los balcones de la espina.
+- **Peldaños**: los tramos de escalera (de torre y de patio) se ven como escalera real (≈24 peldaños de 15 cm, cajas sólidas) sobre una losa inclinada de colisión invisible (`_peldanos`).
+- **Escaleras solo al principio y al final** (`CampusReal.ua_escalera`): las de patio estaban a mitad de la barra (38 % / 62 %); ahora la galería sur las tiene junto a la espina y la norte al final de la barra. El grafo de estudiantes usa la misma función.
+- **9 salones por piso** (27 por edificio, 378 en total; `PUERTAS_GALERIA`: 4 en la galería norte + 5 en la sur, la espina ya no lleva puertas): códigos 101-109 / 201-209 / 301-309 en los 14 módulos.
+  Antes había 1026 puertas (≈25 por piso). Las ventanas siguen continuas donde ya no hay puerta. E2E: 42 pisos con exactamente 9 y ningún código fuera de rango.
+- **Pisos**: andador oeste y este ensanchados hasta la cara de las arcadas (franja de pasto de 1.4-2 m pavimentada: entre B y C y a lo largo de todo el módulo), cruce central unido a ambos andadores
+  (había 1.5 m de pasto en cada junta) y andador este prolongado hasta el final del módulo A (z −36).
+- **Vallas entre D y C / pasillos libres**: no encontré vallas que cierren el acceso a la espina; sí hay paso libre del balcón a cada galería y hasta el extremo (barrido de cápsula en los 14 módulos, 2 lados, pisos 2 y 3).
+  Si hay un punto concreto que aún bloquea, necesito su (x, z) y piso.
+- **E2E: 893 comprobaciones, 0 fallas, 82 s.** Auditoría de accesos: 126 puertas de planta baja + 252 de pisos altos (378), 0 malas. Auditoría z-fighting sin pares visibles nuevos.
+- Capturas: `docs/ronda10_*.png`.

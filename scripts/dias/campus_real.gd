@@ -408,6 +408,14 @@ func _andador_techado(a: Dictionary) -> void:
 
 # ---------------------------------------------------------------- módulos A-N
 
+## Dónde empieza (metros desde la espina) la escalera de patio de cada galería de una barra de `largo` m: ronda 10, SOLO al principio (galería sur,
+## junto a la espina) y al final del edificio (galería norte); antes estaban a mitad de la barra (38 % y 62 %).
+static func ua_escalera(lado: float, largo: float) -> float:
+	return 3.0 if lado > 0.0 else largo - 9.5
+
+## Puertas de salón por galería de barra y piso: 4 al norte + 5 al sur = 9 salones por piso y módulo (27 por edificio). La espina no lleva puertas.
+const PUERTAS_GALERIA := {-1: 4, 1: 5}
+
 func _modulos(lay: Dictionary) -> void:
 	# Tipología "peine" con SALONES AL EXTERIOR (referencia: video Street View 23-oct, módulo H):
 	#  - ESPINA N-S frente al andador: núcleo de aulas + arcada de planta baja con columnas y, en los pisos 2 y 3,
@@ -463,7 +471,7 @@ func _modulos(lay: Dictionary) -> void:
 			var z_baranda: float = z + lado * (fondo_nucleo / 2.0 + galeria - 0.05)
 			# Escalera de patio (zigzag lado a lado como las torres): planta baja -> piso 2 -> piso 3. `ua` = metros desde la espina
 			# donde empieza el primer tramo; el barandal de la galería se abre frente a cada descanso.
-			var ua: float = largo * (0.62 if lado > 0.0 else 0.38)
+			var ua: float = ua_escalera(lado, largo)
 			var huecos_bar := {1: [[ua + 5.2, ua + 7.2]], 2: [[ua - 2.0, ua]]}
 			for piso in range(1, pisos):
 				var y: float = piso * alto_piso
@@ -478,23 +486,35 @@ func _modulos(lay: Dictionary) -> void:
 				# la galería se camina: piso y barandal en el extremo libre (se entra por el paso de la espina o por la escalera de patio)
 				col_items.append({"pos": Vector3(cx, y - 0.15, zc), "size": Vector3(largo, 0.3, galeria)})
 				col_items.append({"pos": Vector3(lejos - dir * 0.05, y + 0.8, zc), "size": Vector3(0.1, 1.6, galeria)})
+				for h_c in [1.0, 0.5]:   # barandal visible en el extremo libre (antes solo tenía colisión y la galería se veía abierta)
+					items.append({"pos": Vector3(lejos - dir * 0.05, y + h_c, zc), "size": Vector3(0.06, 0.06, galeria), "color": azul})
 			_escalera_patio(items, col_items, x_a, dir, z, lado, fondo_nucleo / 2.0 + galeria, ua, alto_piso)
 			for piso in range(pisos):
 				var y0: float = piso * alto_piso
 				var zf: float = z + lado * (fondo_nucleo / 2.0 + 0.03)
 				items.append({"pos": Vector3(cx, y0 + 0.5, zf), "size": Vector3(largo - 2.0, 1.0, 0.08), "color": block})
+				var bahias: Array = []
 				var xp: float = x_a - dir * 6.0
 				while absf(xp - lejos) > 6.0 and (xp - lejos) * dir > 0.0:
-					_puerta(items, vidrios, placas, Vector3(xp, y0, zf), Vector3(0, 0, lado), _codigo_aula(cont_aulas, String(m["id"]), piso))
-					var xw: float = xp - dir * sep_puertas / 2.0
+					bahias.append(xp)
+					xp -= dir * sep_puertas
+				var n_p: int = PUERTAS_GALERIA[int(lado)]
+				var con_puerta := {}
+				for j_p in n_p:   # n_p puertas repartidas parejo a lo largo de la galería
+					con_puerta[int((float(j_p) + 0.5) * float(bahias.size()) / float(n_p))] = true
+				for i_b in bahias.size():
+					var xb: float = bahias[i_b]
+					if con_puerta.has(i_b):
+						_puerta(items, vidrios, placas, Vector3(xb, y0, zf), Vector3(0, 0, lado), _codigo_aula(cont_aulas, String(m["id"]), piso))
+					else:
+						_ventana(vent_luz, vent_osc, Vector3(xb, y0 + 1.75, zf), Vector3(1.8, 1.2, 0.08))   # sin puerta: ventana continua
+					var xw: float = xb - dir * sep_puertas / 2.0
 					if absf(xw - lejos) > 3.0 and (xw - lejos) * dir > 0.0:
 						_ventana(vent_luz, vent_osc, Vector3(xw, y0 + 1.75, zf), Vector3(sep_puertas - 1.8, 1.2, 0.08))
-					xp -= dir * sep_puertas
 		var k: String = m["row"]
 		zmin_f[k] = minf(zmin_f[k], z - ancho / 2.0)
 		zmax_f[k] = maxf(zmax_f[k], z + ancho / 2.0)
-		# Rótulo de letra (pequeño, en la esquina alta de la fachada) y patio ajardinado al norte de la barra
-		_letrero_modulo(String(m["id"]), Vector3(cara + dir * 1.05, alto - 1.7, z), dir)
+		# (ronda 10: sin el rótulo oscuro de la letra: queda UNA sola identificación por módulo, la placa azul de la escalera) y patio al norte de la barra
 		var xx: float = x_a - dir * 9.0
 		while absf(xx - lejos) > 9.0 and (xx - lejos) * dir > 0.0:
 			_arbol(xx, z - 13.5, _t_troncos, _t_copas, _t_colores)
@@ -591,11 +611,10 @@ func _modulos(lay: Dictionary) -> void:
 				if hay_paso:
 					zz += sep_puertas
 					continue
-				items.append({"pos": Vector3(xf, y0 + 0.5, zz + sep_puertas / 2.0), "size": Vector3(0.08, 1.0, sep_puertas - 1.6), "color": block})
-				_ventana(vent_luz, vent_osc, Vector3(xf, y0 + 1.75, zz + sep_puertas / 2.0), Vector3(0.08, 1.2, sep_puertas - 1.8))
-				_puerta(items, vidrios, placas, Vector3(xf, y0, zz + sep_puertas - 0.4), Vector3(dir_e, 0, 0), _codigo_aula(cont_aulas, _modulo_cercano(lay, k, zz + sep_puertas - 0.4), piso))
-				if piso == 0 and int((zz - z0) / sep_puertas) % 2 == 1:   # bancos de lockers metálicos en la arcada
-					items.append({"pos": Vector3(xf + dir_e * 0.3, 0.95, zz + sep_puertas / 2.0 - 0.6), "size": Vector3(0.5, 1.9, 5.2), "color": Color(0.5, 0.54, 0.55)})
+				items.append({"pos": Vector3(xf, y0 + 0.5, zz + sep_puertas / 2.0), "size": Vector3(0.08, 1.0, sep_puertas - 0.8), "color": block})
+				_ventana(vent_luz, vent_osc, Vector3(xf, y0 + 1.75, zz + sep_puertas / 2.0), Vector3(0.08, 1.2, sep_puertas - 1.0))
+				# (ronda 10: la espina ya no lleva puertas —los 9 salones de cada piso están en las galerías de la barra— ni los bancos de lockers que
+				#  sobresalían como bloques grises en la arcada)
 				zz += sep_puertas
 		# Vigas de concreto aparente en el borde de cada balcón (peralte de ≈0.9 m, con huella de cimbra de madera)
 		for piso in range(1, pisos + 1):
@@ -954,14 +973,6 @@ func _farolas(lay: Dictionary) -> void:
 	if ciclo:
 		ciclo.registrar_emisivo(mat, 3.5)
 
-## Letrero del módulo: placa azul oscuro con texto blanco de alto contraste y una franja de acento cálida que se enciende de noche
-## (se registra con las farolas), para que el campus se vea vivo y orientado.
-func _letrero_modulo(letra: String, pos: Vector3, dir: float) -> void:
-	box("LetreroMod_" + letra, pos, Vector3(0.12, 1.15, 4.6), Color(0.04, 0.09, 0.24), false)
-	var l := sign_text(letra, pos + Vector3(dir * 0.09, 0.0, 0.0), 90.0 * dir, 104, Color.WHITE)
-	l.outline_modulate = Color(0.0, 0.03, 0.12)
-	_acento(pos + Vector3(0, -0.72, 0), Vector3(0.1, 0.1, 4.6), Color(1.0, 0.82, 0.5))
-
 ## Franja luminosa de acento arquitectónico: emite por la noche (como las farolas) y de día se ve como un detalle claro.
 func _acento(pos: Vector3, size: Vector3, color: Color) -> void:
 	var b := box("Acento", pos, size, color, false)
@@ -974,38 +985,39 @@ func _acento(pos: Vector3, size: Vector3, color: Color) -> void:
 			if ciclo:
 				ciclo.registrar_emisivo(mat, 2.6)
 
-## Torre de escalera de concreto aparente entre módulos (video Street View): caja que cierra la galería, dos tramos de
-## escalera en zigzag con barandal azul hacia el andador, letrero cuadrado azul con la letra del módulo, botes de
-## reciclaje de 3 colores y jardinera al pie.
-func _torre_escalera(items: Array, col_items: Array, cara: float, dir: float, x_nucleo_e: float, zt: float, alto: float, alto_piso: float, letra: String) -> void:
+## Escalera exterior de módulo (video Street View), SIN torre: ronda 10. Antes la caja de concreto («torre») cerraba la arcada y los balcones y,
+## con el marco de la ronda 9, parecía una puerta falsa de cemento. Quedan dos tramos de escalera en zigzag con barandal azul hacia el andador,
+## los descansos de cada piso (con barandal completo, también en las cabeceras), el único letrero de la letra del módulo (placa azul con la letra,
+## completa y por delante de la viga) y los botes de reciclaje. Los tramos se VEN como escalera (peldaños de ≈15 cm); la colisión es una losa
+## inclinada continua e invisible para que se suba sin tropezar. Se quitó también la jardinera verde que quedaba bajo la escalera.
+func _torre_escalera(items: Array, col_items: Array, cara: float, dir: float, _x_nucleo_e: float, zt: float, alto: float, alto_piso: float, letra: String) -> void:
 	var concreto := Color(0.7, 0.69, 0.65)
 	var azul := Color(0.1, 0.22, 0.66)
-	# Ronda 9: la torre ya NO cierra el pasillo. Antes era un bloque macizo que cortaba la arcada y los balcones de los pisos 2 y 3 a cada módulo
-	# (H, I, J... no se podían recorrer de corrido). Ahora es un marco: muro de 1 m del lado de los salones + dintel arriba (con el rótulo de la
-	# letra) y, entre ambos, un paso libre de 2 m por el que se camina de planta baja, piso 2 y piso 3 (el piso y el barandal de la espina siguen).
-	var sufijo := "O" if dir > 0.0 else "E"
-	box("Torre_%s_%s" % [letra, sufijo], Vector3(x_nucleo_e + dir * 0.5, (alto + 0.6) / 2.0, zt), Vector3(1.0, alto + 0.6, 3.2), concreto)
-	box("TorreDintel_%s_%s" % [letra, sufijo], Vector3(x_nucleo_e + dir * 2.0, (9.4 + alto + 0.6) / 2.0, zt), Vector3(2.0, alto + 0.6 - 9.4, 3.2), concreto)
 	var corrida := 5.2
 	var subida := alto_piso
 	var largo := sqrt(corrida * corrida + subida * subida)
 	var ang := atan2(subida, corrida)
 	# Dos tramos en zigzag LADO A LADO (si no, el de arriba choca con la cabeza en el de abajo): planta baja -> piso 2 hacia
-	# el norte (junto a la torre) y piso 2 -> piso 3 hacia el sur (1.5 m más afuera). CAMINABLES.
+	# el norte y piso 2 -> piso 3 hacia el sur (1.5 m más afuera). CAMINABLES.
 	for tramo in 2:
 		var sube_al_norte := tramo == 0
 		var xs: float = cara + dir * (0.8 + 1.5 * tramo)
 		var rot := Vector3(ang if sube_al_norte else -ang, 0, 0)
 		var yc: float = subida * (tramo + 0.5)
-		items.append({"pos": Vector3(xs, yc, zt), "size": Vector3(1.4, 0.3, largo), "color": concreto.darkened(0.06), "rot": rot})
+		var basis_t := Basis.from_euler(rot)
+		var pos_t := Vector3(xs, yc, zt)
+		var s_t: Vector3 = basis_t * Vector3(0, 0, 1)
+		if s_t.y < 0.0:
+			s_t = -s_t
+		_peldanos(items, pos_t, s_t, basis_t * Vector3(0, 1, 0), largo, 1.4, concreto.darkened(0.06))
 		# la colisión se alarga 0.8 m por debajo del extremo bajo (queda enterrada) para que el jugador "suba" sin tropezar con el canto
 		var arriba := Vector3(0.0, sin(ang), -cos(ang) if sube_al_norte else cos(ang))
-		col_items.append({"pos": Vector3(xs, yc, zt) - arriba * 0.4, "size": Vector3(1.4, 0.3, largo + 0.8), "rot": rot})
+		col_items.append({"pos": pos_t - arriba * 0.4, "size": Vector3(1.4, 0.3, largo + 0.8), "rot": rot})
 		for h in [1.0, 0.5]:
 			items.append({"pos": Vector3(xs + dir * 0.7, yc + h, zt), "size": Vector3(0.06, 0.06, largo), "color": azul, "rot": rot})
 		col_items.append({"pos": Vector3(xs + dir * 0.72, yc + 0.8, zt), "size": Vector3(0.08, 1.6, largo), "rot": rot})   # barandal exterior sólido
-	# Descansos de 3.1 m de ancho: piso 2 al norte de la torre (y=3.6) y piso 3 al sur (y=7.2); se unen con el balcón por un
-	# hueco del barandal
+	# Descansos de 3.1 m de ancho: piso 2 al norte (y=3.6) y piso 3 al sur (y=7.2); se unen con el balcón por un hueco del barandal.
+	# Barandal completo: lado exterior y cabecera (antes la cabecera solo tenía colisión y se veía cortado).
 	for d in [{"y": alto_piso, "z": zt - 3.6, "fin": zt - 4.6}, {"y": alto_piso * 2.0, "z": zt + 3.6, "fin": zt + 4.6}]:
 		var pos := Vector3(cara + dir * 1.55, float(d["y"]) - 0.15, float(d["z"]))
 		items.append({"pos": pos, "size": Vector3(3.1, 0.3, 2.0), "color": concreto.darkened(0.06)})
@@ -1014,14 +1026,28 @@ func _torre_escalera(items: Array, col_items: Array, cara: float, dir: float, x_
 		col_items.append({"pos": Vector3(cara + dir * 1.55, float(d["y"]) + 0.8, float(d["fin"])), "size": Vector3(3.1, 1.6, 0.08)})
 		for h in [1.0, 0.5]:
 			items.append({"pos": Vector3(cara + dir * 3.05, float(d["y"]) + h, float(d["z"])), "size": Vector3(0.06, 0.06, 2.0), "color": azul})
-	# letrero cuadrado azul con la letra
-	items.append({"pos": Vector3(cara + dir * 0.07, alto - 0.9, zt), "size": Vector3(0.1, 1.3, 1.3), "color": azul})
-	sign_text(letra, Vector3(cara + dir * 0.16, alto - 0.9, zt), 90.0 * dir, 90, Color.WHITE)
-	# botes de reciclaje (naranja, azul, verde) y jardinera
+			items.append({"pos": Vector3(cara + dir * 1.55, float(d["y"]) + h, float(d["fin"])), "size": Vector3(3.1, 0.06, 0.06), "color": azul})
+	# única identificación del módulo: placa azul con la letra, por delante de la viga del borde (la viga la tapaba y cortaba la letra)
+	items.append({"pos": Vector3(cara + dir * 0.34, alto - 0.9, zt), "size": Vector3(0.1, 1.3, 1.3), "color": azul})
+	sign_text(letra, Vector3(cara + dir * 0.41, alto - 0.9, zt), 90.0 * dir, 90, Color.WHITE)
+	# botes de reciclaje (naranja, azul, verde)
 	var colores := [Color(0.95, 0.55, 0.1), Color(0.15, 0.35, 0.8), Color(0.2, 0.6, 0.3)]
 	for i in 3:
 		items.append({"pos": Vector3(cara + dir * 1.1, 0.5, zt - 2.6 - i * 0.5), "size": Vector3(0.45, 1.0, 0.4), "color": colores[i]})
-	items.append({"pos": Vector3(cara + dir * 1.0, 0.25, zt + 0.6), "size": Vector3(1.4, 0.5, 3.4), "color": Color(0.2, 0.5, 0.25)})
+
+## Peldaños de ≈15 cm sobre una losa inclinada. `centro` = centro de la losa (grosor 0.3), `s` = dirección unitaria de subida a lo largo de la
+## losa, `ey` = normal de la losa, `largo` = largo de la losa, `ancho` = ancho. Cada peldaño es una caja sólida con la huella a la altura de la
+## losa en su centro (±7 cm); la colisión sigue siendo la losa.
+func _peldanos(items: Array, centro: Vector3, s: Vector3, ey: Vector3, largo: float, ancho: float, color: Color) -> void:
+	var subida := largo * s.y
+	var n := maxi(4, roundi(subida / 0.15))
+	var h := Vector3(s.x, 0.0, s.z).normalized()
+	var base := Basis(Vector3.UP.cross(h), Vector3.UP, h)
+	var huella := largo * sqrt(maxf(1.0 - s.y * s.y, 0.0)) / float(n)
+	var tope := centro + ey * 0.15
+	for i in n:
+		var q: Vector3 = tope + s * ((float(i) + 0.5) / float(n) - 0.5) * largo
+		items.append({"pos": Vector3(q.x, q.y - 0.225, q.z), "size": Vector3(ancho, 0.45, huella + 0.01), "color": color.darkened(0.035 * float(i % 2)), "basis": base})
 
 func _codigo_aula(cont: Dictionary, letra: String, piso: int) -> String:
 	var k := "%s%d" % [letra, piso + 1]
@@ -1098,7 +1124,7 @@ func _escalera_patio(items: Array, col_items: Array, x_a: float, dir: float, z: 
 		var v_c: float = v0 + (0.9 if hacia_fuera else 2.4)
 		var y_c: float = alto_piso * (0.5 if hacia_fuera else 1.5)
 		var centro: Vector3 = pos_uv.call(ua + corrida / 2.0, v_c, y_c) - ey * 0.15
-		items.append({"pos": centro, "size": Vector3(largo_f, 0.3, 1.4), "color": concreto.darkened(0.06), "basis": base})
+		_peldanos(items, centro, ex, ey, largo_f, 1.4, concreto.darkened(0.06))
 		# colisión alargada 0.8 m por debajo del extremo bajo para subir sin tropezar con el canto
 		col_items.append({"pos": centro - ex * 0.4, "size": Vector3(largo_f + 0.8, 0.3, 1.4), "basis": base})
 		var sup: Vector3 = pos_uv.call(ua + corrida / 2.0, v_c, y_c)   # punto sobre la superficie, a mitad del tramo
