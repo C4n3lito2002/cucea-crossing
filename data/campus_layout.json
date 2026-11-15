@@ -503,17 +503,18 @@
   {
    "id": "andador_este",
    "x0": 90.5,
-   "z0": -229.7,
+   "z0": -277.3,
    "x1": 100.5,
    "z1": -45.2,
-   "nota": "junto a las caras poniente de A-G"
+   "nota": "junto a las caras poniente de A-G; ronda 9: se prolonga al norte hasta el conector del CERI (antes terminaba en seco frente al módulo G)."
   },
   {
    "id": "eje_norte",
    "x0": 60.2,
    "z0": -425.8,
    "x1": 66.2,
-   "z1": -229.7
+   "z1": -190.8,
+   "nota": "Ronda 9: se prolonga hasta el camino K-F (antes terminaba en seco 39 m antes, frente al Ciberjardín)."
   },
   {
    "id": "conector_ceri",
@@ -521,6 +522,14 @@
    "z0": -277.3,
    "x1": 113.5,
    "z1": -267.3
+  },
+  {
+   "id": "camino_k_f",
+   "x0": -6.1,
+   "z0": -190.8,
+   "x1": 90.5,
+   "z1": -185.4,
+   "nota": "Ronda 9: camino pedido por el dueño, del frente del edificio K (junto a Caffe O Le) por el costado sur del Ciberjardín hasta el frente del edificio F."
   }
  ],
  "palapas": [

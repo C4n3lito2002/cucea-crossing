@@ -14,8 +14,9 @@ func _ready() -> void:
 	var loc := get_tree().current_scene
 	TimeManager.time_scale = 0.0
 	TimeManager.hour = 12.0
-	Clima.set_modo("despejado")
-	Clima.forzar("despejado")
+	var clima_dbg := OS.get_environment("DEBUG_CLIMA") if OS.get_environment("DEBUG_CLIMA") != "" else "despejado"   # p. ej. DEBUG_CLIMA=lluvia
+	Clima.set_modo(clima_dbg)
+	Clima.forzar(clima_dbg)
 	loc.ciclo.actualizar()
 	GameUI.visible = false
 	loc.minimapa.visible = false
@@ -29,7 +30,7 @@ func _ready() -> void:
 		var p := a[0].split(",")
 		var o := a[1].split(",")
 		loc.player.global_position = Vector3(float(p[0]), 0.95, float(p[2]))
-		await get_tree().create_timer(1.2).timeout
+		await get_tree().create_timer(3.0 if clima_dbg != "despejado" else 1.2).timeout
 		var c := Camera3D.new()
 		add_child(c)
 		c.fov = float(partes[2]) if partes.size() > 2 else 70.0

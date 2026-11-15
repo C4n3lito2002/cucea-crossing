@@ -766,7 +766,9 @@ func run() -> void:
 	pj3.global_position = Vector3(ent3.x, 1.0, -30.0)
 	pj3.velocity = Vector3.ZERO
 	await frames(8)
-	check(clim.cubierto and Clima.bajo_techo and clim._gotas.amount_ratio < 0.2, "bajo la bóveda del andador casi no llueve (%.2f)" % clim._gotas.amount_ratio)
+	check(clim.cubierto and Clima.bajo_techo, "bajo la bóveda del andador se detecta techo (cubierto)")
+	var pm_g := clim._gotas.process_material as ParticleProcessMaterial
+	check(pm_g.collision_mode == ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT and clim._techo_lluvia != null and clim._techo_lluvia.size.y >= 60.0, "la lluvia choca contra los techos: mapa de alturas (%s) y gotas que se ocultan al tocarlos" % str(clim._techo_lluvia.size))
 	check(Clima._snd_lluvia.volume_db < volumen_abierto - 5.0, "bajo techo la lluvia suena amortiguada (%.1f vs %.1f dB)" % [Clima._snd_lluvia.volume_db, volumen_abierto])
 	# truenos y relámpagos en tormenta
 	Clima.forzar("tormenta")
@@ -2679,6 +2681,89 @@ func run() -> void:
 				tapiadas_pf.append("%s@%.1f:%s" % [d_pf["texto"], dist_pf, String((hits_pf[0]["collider"] as Node).name)])
 				break
 	check(tapiadas_pf.is_empty(), "las %d puertas de salón tienen espacio libre al frente (ninguna tapiada por torres, columnas u objetos: %s)" % [campus.placas_aula.total(), str(tapiadas_pf.slice(0, 6))])
+	# --- Ronda 9: pasillo H-I-J libre, camino K-F, bardas, setos continuos, letreros solo con la letra, elementos reubicados
+	var libre_r9 := func(pos: Vector3) -> String:
+		var q_r9 := PhysicsShapeQueryParameters3D.new()
+		q_r9.shape = cap_pf
+		q_r9.collision_mask = 1
+		q_r9.exclude = [pj3.get_rid()]
+		q_r9.transform = Transform3D(Basis(), pos + Vector3(0, 1.08, 0))
+		for h_r9 in esp_pf.intersect_shape(q_r9, 6):
+			var par_r9: Node = h_r9["collider"] as Node
+			var npc_r9 := false
+			var n_r9: Node = par_r9
+			while n_r9 != null:
+				if n_r9 is AvatarNPC:
+					npc_r9 = true
+				n_r9 = n_r9.get_parent()
+			if not npc_r9:
+				return String(par_r9.name)
+		return ""
+	var mh_r9 := CampusReal.modulo("H")
+	var cara_r9: float = mh_r9["x_max"]
+	var bloqueos_r9: Array[String] = []
+	for piso_r9 in 3:   # planta baja, balcón del piso 2 y balcón del piso 3
+		var z_r9 := -96.0
+		while z_r9 > -200.0:
+			var b_r9: String = libre_r9.call(Vector3(cara_r9 - 1.1, piso_r9 * 3.6, z_r9))
+			if b_r9 != "":
+				bloqueos_r9.append("p%d z=%.1f %s" % [piso_r9 + 1, z_r9, b_r9])
+			z_r9 -= 0.5
+	check(bloqueos_r9.is_empty(), "pasillo H-I-J-K libre de corrido en los 3 pisos, cruzando cada torre (%d bloqueos: %s)" % [bloqueos_r9.size(), str(bloqueos_r9.slice(0, 4))])
+	var bloq_kf: Array[String] = []
+	var x_r9 := -8.0
+	while x_r9 < 92.0:
+		var bk_r9: String = libre_r9.call(Vector3(x_r9, 0.0, -188.1))
+		if bk_r9 != "":
+			bloq_kf.append("x=%.1f %s" % [x_r9, bk_r9])
+		x_r9 += 0.5
+	check(bloq_kf.is_empty(), "camino K-F transitable de punta a punta (%d bloqueos: %s)" % [bloq_kf.size(), str(bloq_kf.slice(0, 4))])
+	check(campus.superficie_en(Vector3(40.0, 0.0, -188.1)) == "loseta", "el camino K-F es de loseta como los andadores (%s)" % campus.superficie_en(Vector3(40.0, 0.0, -188.1)))
+	# bardas de cemento: de la entrada a la altura del edificio B, sin cortes
+	var bardas_r9: Array = []
+	for hb_r9 in campus.get_children():
+		if hb_r9.has_meta("barda") and String(hb_r9.get_meta("barda")) == "entrada_a_edificio_b":
+			bardas_r9.append(hb_r9)
+	var x_max_b := -1.0e9
+	var z_min_b := 1.0e9
+	var z_max_b := -1.0e9
+	for hb2_r9 in bardas_r9:
+		var cs_b := (hb2_r9 as Node3D).get_child(1) as CollisionShape3D
+		var sz_b: Vector3 = (cs_b.shape as BoxShape3D).size
+		x_max_b = maxf(x_max_b, (hb2_r9 as Node3D).position.x + sz_b.x / 2.0)
+		z_min_b = minf(z_min_b, (hb2_r9 as Node3D).position.z - sz_b.z / 2.0)
+		z_max_b = maxf(z_max_b, (hb2_r9 as Node3D).position.z + sz_b.z / 2.0)
+	check(bardas_r9.size() == 2 and x_max_b > 89.0 and z_min_b < -88.0 and z_max_b > -14.0, "barda de cemento continua de la entrada hasta el edificio B (%d tramos, hasta x=%.1f, z de %.1f a %.1f)" % [bardas_r9.size(), x_max_b, z_min_b, z_max_b])
+	check(campus.get_node_or_null("BardaCemento_sur_edificio_h") != null, "barda de cemento al sur del edificio H")
+	# setos: continuos, con solo 4 aberturas (2 palapas, ciclopuerto del K y camino K-F)
+	var tramos_seto: Array = []
+	for hs_r9 in campus.get_children():
+		if hs_r9.has_meta("seto"):
+			var szs: Vector3 = ((hs_r9 as Node3D).get_child(1) as CollisionShape3D).shape.size
+			tramos_seto.append([(hs_r9 as Node3D).position.z - szs.z / 2.0, (hs_r9 as Node3D).position.z + szs.z / 2.0])
+	tramos_seto.sort_custom(func(a, b): return a[0] < b[0])
+	var huecos_seto: Array = []
+	for i_s in range(tramos_seto.size() - 1):
+		var gap_s: float = float(tramos_seto[i_s + 1][0]) - float(tramos_seto[i_s][1])
+		if gap_s > 0.2:
+			huecos_seto.append(snappedf(gap_s, 0.1))
+	check(tramos_seto.size() == 5 and huecos_seto.size() == 4 and float(tramos_seto[0][0]) < -299.0 and float(tramos_seto[-1][1]) > -100.0, "seto continuo a lo largo del andador oeste (%d tramos, huecos %s)" % [tramos_seto.size(), str(huecos_seto)])
+	# letreros: ninguno dice "Edificio", solo la letra
+	var con_edificio: Array[String] = []
+	var letras_solas := 0
+	for lb_r9 in campus.find_children("*", "Label3D", true, false):
+		var tx_r9: String = (lb_r9 as Label3D).text
+		if tx_r9.to_upper().contains("EDIFICIO") and not tx_r9.to_upper().contains("SMART"):
+			con_edificio.append(tx_r9)
+		if tx_r9.length() == 1 and tx_r9 >= "A" and tx_r9 <= "N":
+			letras_solas += 1
+	check(con_edificio.is_empty() and letras_solas >= 14, "ningún letrero dice \"Edificio\": solo la letra (%d letras sueltas, con la palabra: %s)" % [letras_solas, str(con_edificio.slice(0, 3))])
+	# elementos retirados y reubicados
+	check(campus.get_node_or_null("TechoRojo") == null and campus.get_node_or_null("BanosL") == null and campus.get_node_or_null("BanosJ") == null, "sin techo rojo ni cubículos de baños entre L y M / frente a K")
+	var cp_k := RegistroCampus.ciclopuerto("ciber")["centro"] as Vector3
+	check(cp_k.distance_to(Vector3(2.0, 0.0, -198.0)) < 0.1 and absf(cp_k.z - CampusReal.modulo("K")["z_center"]) < 8.0, "ciclopuerto frente al edificio K (%.1f, %.1f)" % [cp_k.x, cp_k.z])
+	var let_r9: Dictionary = RegistroCampus.mobiliario("letras_cucea")
+	check(float(let_r9["x"]) > 45.0 and float(let_r9["z"]) < -225.0 and absf(float(mob_n.letras.global_position.x) - float(let_r9["x"])) < 0.5, "letras CUCEA en la contraesquina del Ciberjardín y el Auditorio (%.1f, %.1f)" % [float(let_r9["x"]), float(let_r9["z"])])
 	# --- Edificio Smart: 6 niveles, elevador, escaleras, comedor, recepción, Arte y Cultura y coordinaciones
 	var sm_c := RegistroCampus.smart()
 	check(campus.zona_smart != null and campus.zona_smart.prompt_text == "Entrar a la Torre Smart" and int(sm_c["pisos"]) == 6, "Torre Smart: puerta enterable y 6 niveles en el registro")

@@ -438,3 +438,28 @@ Cris envió dos videos más (Safari, sin coordenadas) del pasillo principal y de
 ## Inicio en la entrada principal y salida libre (14-nov-2026)
 - El jugador aparece en la ENTRADA PRINCIPAL (`spawn_inicio` x −11.1, z 1.6, mirando al campus): bajo el pórtico y de frente a los 6 torniquetes.
 - **Salida libre**: desde adentro, un sensor abre la barrera del paso al que el jugador se acerca (sin credencial); los rótulos se leen del lado correcto (antes «Credencial Lince (O)» se veía al revés desde adentro). Solo la entrada principal es salida: las puertas vehiculares (6, 1, La Grana, Posgrados) siguen cerradas con muros invisibles. E2E: 878 comprobaciones.
+
+## Ronda 9: lluvia, parpadeo, bardas, pasillo H-I-J, reubicaciones y caminos (14-nov-2026)
+- **Lluvia vs. techos** (`scripts/clima_visual.gd`): las gotas ya chocan con todo lo que tenga malla visible. Un `GPUParticlesCollisionHeightField3D` (44×70×44 m, 1024²) sigue al jugador en celdas de 2 m
+  y las gotas usan `COLLISION_HIDE_ON_CONTACT`: no atraviesan la bóveda del andador de entrada, aleros y techos de los módulos, palapas, pérgolas del Ciberjardín, ciclopuertos ni copas.
+  Ya no se «baja la cantidad» de gotas al estar cubierto (antes quedaba 12 % cayendo adentro). Verificado con capturas bajo la bóveda, la arcada, una pérgola y a cielo abierto.
+- **Parpadeo café del borde de los edificios**: hallado con `tools/auditoria_zfight.gd` (busca cajas alineadas con caras del mismo lado en el mismo plano y traslapadas; 13 260 cajas).
+  Causa: en cada balcón de la espina la **viga de concreto del borde** y el **piso de madera** terminaban en el mismo plano (canto de madera de 27 cm contra canto de concreto, todo el largo de la fachada,
+  justo debajo de la letra del módulo). Ahora la viga va centrada en la cara (sobresale 25 cm) y 3 cm abajo. Otros planos coincidentes corregidos: alero de la espina vs. techo de la barra (+1 cm),
+  andadores traslapados (entrada vs. andador oeste: el adoquín café peleaba con la loseta; ahora 1 cm de diferencia por andador) y canchas traslapadas. Los pares restantes son caras ocultas (planos del piso hacia abajo, contacto interno).
+- **Pasillo H-I-J libre**: las torres de escalera eran un bloque macizo que cortaba la arcada y los balcones de los pisos 2 y 3 en cada módulo. Ahora son un marco (muro de 1 m + dintel con el rótulo
+  de la letra) con un **paso libre de 2 m** de planta baja a piso 3; el balcón también cierra sus cabeceras con barandal (se podía caer por el extremo). El grafo de estudiantes ya no corta los balcones en las torres.
+  E2E: barrido con la cápsula del jugador cada 0.5 m de H a K en los 3 pisos, 0 bloqueos.
+- **Acceso al H**: no se reprodujo un bloqueo con la cápsula (356/356 puertas de planta baja y 670/670 de pisos altos alcanzables; sube por la escalera y entra al balcón). La causa más probable era la torre
+  maciza al final del balcón + estudiantes en grupo en la galería de 1.8 m; ambas quedaron resueltas. Si persiste, hace falta la posición exacta (x, z) donde se atora.
+- **Quitado**: el techo rojo pegado al Edificio L (`TechoRojo` y sus 2 columnas) y los cubículos «BAÑOS» frente a K y J. Los bebederos no se tocaron.
+- **Reubicado**: ciclopuerto → frente al edificio K (2.0, −198.0, registro `ciclopuertos`); Letras CUCEA → contraesquina del Ciberjardín y el Auditorio Central (53.0, −232.0, de cara al sur, con los 2 fotógrafos;
+  **posición estimada con el mapa**, se afina en `mobiliario.letras_cucea`); gaceta (−5.2, −190) → (−5.2, −211) (quedaba sobre el camino nuevo); cafeterías «de los cholos» y «Ulises pizzas» de x 108 → 116 (estaban DENTRO de la espina del módulo, hallado por la auditoría).
+- **Camino K-F** (`camino_k_f` en el layout): loseta de 5.4 m desde el andador oeste frente al edificio K (junto a Caffe O Le), por el costado sur del Ciberjardín, hasta el andador este frente al F. El eje norte
+  y el andador este ya no terminan en seco: el eje norte llega al camino K-F y el andador este sube hasta el conector del CERI.
+- **Bardas** (`data/campus_registro.json › bardas_cemento`, editable): barda de concreto de 1.1 m con remate y pilastras cada 6 m (colisión) desde la entrada (lado este del andador techado) y por el lado sur del cruce central
+  hasta el andador este a la altura del edificio B (**trazo estimado**: se señaló en una captura); otra al sur del edificio H. **Setos**: ahora continuos a lo largo de todo el andador oeste (frente a H, K, L...) con solo 4 aberturas (2 palapas, ciclopuerto, camino K-F).
+- **Letreros**: sin la palabra «Edificio»: solo la letra (H, I, J...), también en interiores y en el rótulo del Edificio de Posgrados («Posgrados»).
+- **E2E: 889 comprobaciones, 0 fallas, ~87 s.** Nuevas: la lluvia usa mapa de alturas con ocultar-al-tocar, pasillo H-K libre en 3 pisos, camino K-F transitable y de loseta, barda continua hasta x 90,
+  seto continuo con 4 aberturas, ningún letrero con «Edificio» (28 letras), sin techo rojo ni baños, ciclopuerto y letras en su sitio.
+- Pendiente / dudas: posición exacta de las letras y trazo exacto de la barda hasta B (estimados); «QCA» se interpretó como el andador techado de la entrada (no aparece en ningún documento del proyecto); el bloqueo del H.

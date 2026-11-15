@@ -28,7 +28,7 @@ func _build() -> void:
 	room("Pasillo", Vector3.ZERO, Vector3(6, 3.2, 40), Color(0.82, 0.8, 0.75), Color(0.55, 0.55, 0.58))
 	for z in [15.0, 5.0, -5.0, -15.0]:
 		add_light(Vector3(0, 2.8, z), 1.0, 11.0)
-	sign_text("EDIFICIO %s\nAulas %s-101 a %s-108" % [_edificio, _edificio, _edificio], Vector3(0, 2.4, -19.5), 0, 40)
+	sign_text("%s\nAulas %s-101 a %s-108" % [_edificio, _edificio, _edificio], Vector3(0, 2.4, -19.5), 0, 40)
 
 	# Puerta de salida (extremo sur): regresa al exterior
 	box("PuertaSalida", Vector3(0, 1.1, 19.85), Vector3(1.6, 2.2, 0.12), Color(0.3, 0.2, 0.12), false)

@@ -97,7 +97,7 @@ func _envolvente_piso(k: int) -> void:
 		_caja("DinteldPuerta", Vector3(0, y0 + 3.0, FONDO / 2.0 + 0.1), Vector3(3.0, 0.6, 0.2), crema)
 		_caja("VidrioPuerta", Vector3(0, y0 + 1.2, FONDO / 2.0 + 0.1), Vector3(3.0, 2.4, 0.05), Color(0.5, 0.75, 0.95, 0.3), false, 0.0, 0.05)
 		_caja("MarcoPuerta", Vector3(0, y0 + 2.45, FONDO / 2.0 + 0.1), Vector3(3.2, 0.1, 0.12), Color(0.3, 0.32, 0.36), false)
-		_texto("EDIFICIO SMART", Vector3(0, y0 + 3.0, FONDO / 2.0 - 0.05), 90, 180.0, Color(1.0, 0.9, 0.6), 0.008)
+		_texto("SMART", Vector3(0, y0 + 3.0, FONDO / 2.0 - 0.05), 90, 180.0, Color(1.0, 0.9, 0.6), 0.008)
 	else:
 		_caja("ParedSur%d" % k, Vector3(0, yc, FONDO / 2.0 + 0.1), Vector3(ANCHO + 0.4, ALTO_UTIL, 0.2), crema)
 	# pared norte (fondo): desde el Piso 1 lleva una puerta de 3 m a la terraza o al balcón

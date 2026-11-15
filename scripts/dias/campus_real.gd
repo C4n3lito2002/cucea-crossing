@@ -96,6 +96,7 @@ func _build() -> void:
 	_estacionamientos(lay)
 	_cercas_y_puertas(lay)
 	_banqueta()
+	_bardas_cemento()
 	# zonas de la exploración libre (RegistroCampus): sin árboles encima del kiosco, los ciclopuertos y los torniquetes
 	var kio := RegistroCampus.kiosco()
 	_bloqueado.append(_rect(kio.x - 13.0, kio.z - 13.0, kio.x + 14.0, kio.z + 15.0))
@@ -333,11 +334,13 @@ func _parche_tierra(nombre: String, r: Rect2, desvanece: float) -> void:
 # ---------------------------------------------------------------- andadores
 
 func _andadores(lay: Dictionary) -> void:
+	var idx_a := 0
 	for a in lay["andadores"]:
 		var r := _rect(a["x0"], a["z0"], a["x1"], a["z1"])
 		_peatonal.append(r)
+		idx_a += 1
 		var col_piso := Color(0.55, 0.46, 0.41) if a.get("techado", false) else Color(0.62, 0.62, 0.6)
-		_losa("Andador_" + a["id"], a["x0"], a["z0"], a["x1"], a["z1"], col_piso, 0.03, 0.06, "adoquin" if a.get("techado", false) else "loseta", true)
+		_losa("Andador_" + a["id"], a["x0"], a["z0"], a["x1"], a["z1"], col_piso, 0.03 + 0.01 * (idx_a - 1), 0.06, "adoquin" if a.get("techado", false) else "loseta", true)
 		if a.get("techado", false):
 			_andador_techado(a)
 
@@ -534,7 +537,7 @@ func _modulos(lay: Dictionary) -> void:
 			if ll_e > 0.05:
 				Texturas.aplicar(box("EspinaAlta_" + k, Vector3(cx_n, (alto_piso + alto) / 2.0, (float(seg_e[0]) + float(seg_e[1])) / 2.0), Vector3(w_esp, alto - alto_piso, ll_e), concreto), "concreto")
 		# Alero amplio (1 m más allá de las columnas)
-		box("TechoEspina_" + k, Vector3(cara_e - dir_e * espina_w / 2.0 + dir_e * 0.5, alto + 0.15, zc_s), Vector3(espina_w + 1.0, 0.3, largo_s + 0.4), Color(0.88, 0.88, 0.85), true)
+		box("TechoEspina_" + k, Vector3(cara_e - dir_e * espina_w / 2.0 + dir_e * 0.5, alto + 0.16, zc_s), Vector3(espina_w + 1.0, 0.3, largo_s + 0.4), Color(0.88, 0.88, 0.85), true)
 		var cx_g: float = cara_e - dir_e * espina_galeria / 2.0
 		# Huecos del barandal donde llegan las escaleras (piso 2: descanso al norte de la torre; piso 3: al sur)
 		var huecos_piso := {}
@@ -556,6 +559,11 @@ func _modulos(lay: Dictionary) -> void:
 				items.append({"pos": Vector3(cara_e - dir_e * 0.15, y + 1.0, zl), "size": Vector3(0.06, 0.06, ll), "color": azul})
 				items.append({"pos": Vector3(cara_e - dir_e * 0.15, y + 0.5, zl), "size": Vector3(0.05, 0.05, ll), "color": azul})
 				col_items.append({"pos": Vector3(cara_e - dir_e * 0.15, y + 0.8, zl), "size": Vector3(0.1, 1.6, ll)})   # barandal sólido (más alto que un salto)
+			# barandales de cabecera: los balcones de la espina terminaban abiertos en sus dos extremos (se podía caer por el borde)
+			for z_cab in [z0 + 0.05, z1 - 0.05]:
+				items.append({"pos": Vector3(cx_g, y + 1.0, z_cab), "size": Vector3(espina_galeria, 0.06, 0.06), "color": azul})
+				items.append({"pos": Vector3(cx_g, y + 0.5, z_cab), "size": Vector3(espina_galeria, 0.05, 0.05), "color": azul})
+				col_items.append({"pos": Vector3(cx_g, y + 0.8, z_cab), "size": Vector3(espina_galeria, 1.6, 0.1)})
 			# vigas del plafón cada 4.2 m
 			var zv: float = z0 + 1.0
 			while zv < z1:
@@ -591,7 +599,10 @@ func _modulos(lay: Dictionary) -> void:
 				zz += sep_puertas
 		# Vigas de concreto aparente en el borde de cada balcón (peralte de ≈0.9 m, con huella de cimbra de madera)
 		for piso in range(1, pisos + 1):
-			items.append({"pos": Vector3(cara_e - dir_e * 0.25, piso * alto_piso - 0.45, zc_s), "size": Vector3(0.5, 0.9, largo_s), "color": concreto.darkened(0.04)})
+			# Parpadeo café del borde (ronda 9, hallado con tools/auditoria_zfight.gd): la viga y el piso de madera del balcón terminaban en el MISMO plano
+			# (canto de 27 cm de madera contra canto de concreto, en todo el largo de la fachada) y se disputaban cada píxel. Ahora la viga va centrada
+			# en la cara (su canto sobresale 25 cm) y 3 cm por debajo del piso, así que ya no comparten ni el canto ni la cara superior.
+			items.append({"pos": Vector3(cara_e, piso * alto_piso - 0.48, zc_s), "size": Vector3(0.5, 0.9, largo_s), "color": concreto.darkened(0.04)})
 		# Torres de escalera con la letra del módulo (una al sur de cada barra)
 		for m2 in lay["modulos"]:
 			if m2["row"] == k:
@@ -638,19 +649,10 @@ func _modulos(lay: Dictionary) -> void:
 	if ciclo:
 		ciclo.registrar_aula(mat_luz, 1.4)
 
-	# Edificio L: pasillo techado (techo rojo) frente a su puerta, baños cerca y puerta jugable
+	# Edificio L: puerta jugable (ronda 9: se quitó el techo rojo pegado al edificio y los cubículos de baños de L y J)
 	var l := modulo("L")
 	var zl: float = l["z_center"]
 	var xa0: float = l["x_max"]
-	var xa1: float = xa0 + 10.0
-	box("TechoRojo", Vector3((xa0 + xa1) / 2.0, 3.6, zl), Vector3(10.4, 0.25, 12.0), Color(0.75, 0.15, 0.12), false)
-	for dz in [-5.5, 5.5]:
-		box("ColumnaTecho%d" % int(dz), Vector3(xa1 + 0.1, 1.8, zl + dz), Vector3(0.3, 3.6, 0.3), Color(0.55, 0.55, 0.58))
-	box("BanosL", Vector3(xa1 + 4.0, 1.5, zl + 13.0), Vector3(3, 3, 3), Color(0.55, 0.65, 0.75))
-	sign_text("BAÑOS", Vector3(xa1 + 4.0, 3.4, zl + 13.0), 0, 40)
-	var zj: float = modulo("J")["z_center"]
-	box("BanosJ", Vector3(xa1 + 4.0, 1.5, zj), Vector3(3, 3, 3), Color(0.55, 0.65, 0.75))
-	sign_text("BAÑOS", Vector3(xa1 + 4.0, 3.4, zj), 0, 40)
 	zona_edificio = zone("ZonaEdificioL", Vector3(xa0 - 1.2, 1.2, zl), Vector3(4.0, 2.5, 3.5), "Entrar al Edificio L")
 	zona_edificio.interacted.connect(func(_p): _on_entrar_edificio())
 
@@ -694,7 +696,8 @@ func _edificios(lay: Dictionary) -> void:
 		if e.has("techo"):
 			var tc := Color(e["techo"][0], e["techo"][1], e["techo"][2])
 			box("Techo_" + id, Vector3(x, h + 0.2, z), Vector3(w + 1.0, 0.4, d + 1.0), tc, false)
-		var rotulo := sign_text(String(p["nombre"]).split(" /")[0].split(" —")[0], Vector3(x, h + 3.0, z), 0.0, 72, Color.WHITE, true)
+		var nombre_rot := String(p["nombre"]).split(" /")[0].split(" —")[0].replace("Edificio de ", "").replace("Edificio ", "")   # (ronda 9: sin la palabra "Edificio")
+		var rotulo := sign_text(nombre_rot, Vector3(x, h + 3.0, z), 0.0, 72, Color.WHITE, true)
 		rotulo.outline_modulate = Color(0.0, 0.03, 0.12)
 		_acento(Vector3(x, h + 0.2, z + d / 2.0 + 0.1), Vector3(w, 0.2, 0.2), Color(1.0, 0.82, 0.5))
 		if id == "6" or id == "13":
@@ -753,9 +756,37 @@ func _torre_smart(p: Dictionary, color: Color) -> void:
 	# puerta de vidrio al norte con marco, letrero y zona de entrada
 	box("MarcoPuertaSmart", Vector3(x, 1.5, z - d / 2.0 - 0.06), Vector3(3.8, 3.0, 0.14), gris, false)
 	box("PuertaSmart", Vector3(x, 1.4, z - d / 2.0 - 0.14), Vector3(3.2, 2.8, 0.06), Color(0.1, 0.2, 0.3), false)
-	sign_text("EDIFICIO SMART", Vector3(x, 3.6, z - d / 2.0 - 0.3), 180.0, 56, Color.WHITE)
+	sign_text("SMART", Vector3(x, 3.6, z - d / 2.0 - 0.3), 180.0, 56, Color.WHITE)
 	zona_smart = zone("ZonaSmart", Vector3(x, 1.2, z - d / 2.0 - 1.8), Vector3(3.8, 2.5, 3.0), "Entrar a la Torre Smart")
 	zona_smart.interacted.connect(func(_p): _on_entrar_smart())
+
+## Bardas bajas de concreto con remate y pilastras cada 6 m (RegistroCampus.bardas_cemento): polilíneas [x, z]; cada tramo es una caja con colisión.
+func _bardas_cemento() -> void:
+	var cfg: Dictionary = RegistroCampus.bardas_cemento()
+	var alto: float = float(cfg["alto"])
+	var grueso: float = float(cfg["grueso"])
+	var gris := Color(0.7, 0.7, 0.69)
+	var detalles: Array = []
+	for tr in cfg["tramos"]:
+		var pts: Array = tr["puntos"]
+		for i in range(pts.size() - 1):
+			var a := Vector2(float(pts[i][0]), float(pts[i][1]))
+			var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1]))
+			var largo := a.distance_to(b)
+			var mid := (a + b) / 2.0
+			var en_x := absf(b.x - a.x) > absf(b.y - a.y)
+			var tam := Vector3(largo + grueso, alto, grueso) if en_x else Vector3(grueso, alto, largo + grueso)
+			var cuerpo := box("BardaCemento_" + String(tr["id"]), Vector3(mid.x, alto / 2.0, mid.y), tam, gris)
+			cuerpo.set_meta("barda", String(tr["id"]))
+			Texturas.aplicar(cuerpo, "concreto")
+			var tam_r := Vector3(largo + grueso + 0.1, 0.1, grueso + 0.14) if en_x else Vector3(grueso + 0.14, 0.1, largo + grueso + 0.1)
+			detalles.append({"pos": Vector3(mid.x, alto + 0.05, mid.y), "size": tam_r, "color": Color(0.82, 0.82, 0.8)})   # remate
+			var n := maxi(1, int(round(largo / 6.0)))
+			for k in range(n + 1):
+				var q := a.lerp(b, float(k) / float(n))
+				detalles.append({"pos": Vector3(q.x, alto / 2.0 + 0.1, q.y), "size": Vector3(grueso + 0.2, alto + 0.2, grueso + 0.2), "color": gris.darkened(0.08)})
+			_bloqueado.append(_rect(minf(a.x, b.x) - 1.5, minf(a.y, b.y) - 1.5, maxf(a.x, b.x) + 1.5, maxf(a.y, b.y) + 1.5))
+	_multi_cajas("BardaDetalles", detalles)
 
 ## Banqueta exterior del Periférico (afuera de la cerca): piso para caminar y muros invisibles en la calle y los extremos.
 func _banqueta() -> void:
@@ -800,13 +831,15 @@ func _palapas(lay: Dictionary) -> void:
 		_bloqueado.append(_rect(x - r - 1, z - r - 1, x + r + 1, z + r + 1))
 
 func _canchas(lay: Dictionary) -> void:
+	var idx_c := 0
 	for c in lay["canchas"]:
+		idx_c += 1
 		var col := Color(c["color"][0], c["color"][1], c["color"][2])
 		var x0: float = c["x"] - c["w"] / 2.0
 		var x1: float = c["x"] + c["w"] / 2.0
 		var z0: float = c["z"] - c["d"] / 2.0
 		var z1: float = c["z"] + c["d"] / 2.0
-		_losa("Cancha_" + c["id"], x0, z0, x1, z1, col, 0.03, 0.06)
+		_losa("Cancha_" + c["id"], x0, z0, x1, z1, col, 0.03 + 0.004 * idx_c, 0.06)
 		_bloqueado.append(_rect(x0, z0, x1, z1))
 	var f2 := Vector3(0, 6.0, -440.0)
 	for c in lay["canchas"]:
@@ -925,7 +958,7 @@ func _farolas(lay: Dictionary) -> void:
 ## (se registra con las farolas), para que el campus se vea vivo y orientado.
 func _letrero_modulo(letra: String, pos: Vector3, dir: float) -> void:
 	box("LetreroMod_" + letra, pos, Vector3(0.12, 1.15, 4.6), Color(0.04, 0.09, 0.24), false)
-	var l := sign_text("EDIFICIO " + letra, pos + Vector3(dir * 0.09, 0.0, 0.0), 90.0 * dir, 84, Color.WHITE)
+	var l := sign_text(letra, pos + Vector3(dir * 0.09, 0.0, 0.0), 90.0 * dir, 104, Color.WHITE)
 	l.outline_modulate = Color(0.0, 0.03, 0.12)
 	_acento(pos + Vector3(0, -0.72, 0), Vector3(0.1, 0.1, 4.6), Color(1.0, 0.82, 0.5))
 
@@ -947,7 +980,12 @@ func _acento(pos: Vector3, size: Vector3, color: Color) -> void:
 func _torre_escalera(items: Array, col_items: Array, cara: float, dir: float, x_nucleo_e: float, zt: float, alto: float, alto_piso: float, letra: String) -> void:
 	var concreto := Color(0.7, 0.69, 0.65)
 	var azul := Color(0.1, 0.22, 0.66)
-	box("Torre_%s_%s" % [letra, "O" if dir > 0.0 else "E"], Vector3((x_nucleo_e + cara) / 2.0, (alto + 0.6) / 2.0, zt), Vector3(absf(cara - x_nucleo_e), alto + 0.6, 3.2), concreto)
+	# Ronda 9: la torre ya NO cierra el pasillo. Antes era un bloque macizo que cortaba la arcada y los balcones de los pisos 2 y 3 a cada módulo
+	# (H, I, J... no se podían recorrer de corrido). Ahora es un marco: muro de 1 m del lado de los salones + dintel arriba (con el rótulo de la
+	# letra) y, entre ambos, un paso libre de 2 m por el que se camina de planta baja, piso 2 y piso 3 (el piso y el barandal de la espina siguen).
+	var sufijo := "O" if dir > 0.0 else "E"
+	box("Torre_%s_%s" % [letra, sufijo], Vector3(x_nucleo_e + dir * 0.5, (alto + 0.6) / 2.0, zt), Vector3(1.0, alto + 0.6, 3.2), concreto)
+	box("TorreDintel_%s_%s" % [letra, sufijo], Vector3(x_nucleo_e + dir * 2.0, (9.4 + alto + 0.6) / 2.0, zt), Vector3(2.0, alto + 0.6 - 9.4, 3.2), concreto)
 	var corrida := 5.2
 	var subida := alto_piso
 	var largo := sqrt(corrida * corrida + subida * subida)
@@ -977,8 +1015,8 @@ func _torre_escalera(items: Array, col_items: Array, cara: float, dir: float, x_
 		for h in [1.0, 0.5]:
 			items.append({"pos": Vector3(cara + dir * 3.05, float(d["y"]) + h, float(d["z"])), "size": Vector3(0.06, 0.06, 2.0), "color": azul})
 	# letrero cuadrado azul con la letra
-	items.append({"pos": Vector3(cara + dir * 0.07, alto - 1.3, zt), "size": Vector3(0.1, 1.3, 1.3), "color": azul})
-	sign_text(letra, Vector3(cara + dir * 0.16, alto - 1.3, zt), 90.0 * dir, 90, Color.WHITE)
+	items.append({"pos": Vector3(cara + dir * 0.07, alto - 0.9, zt), "size": Vector3(0.1, 1.3, 1.3), "color": azul})
+	sign_text(letra, Vector3(cara + dir * 0.16, alto - 0.9, zt), 90.0 * dir, 90, Color.WHITE)
 	# botes de reciclaje (naranja, azul, verde) y jardinera
 	var colores := [Color(0.95, 0.55, 0.1), Color(0.15, 0.35, 0.8), Color(0.2, 0.6, 0.3)]
 	for i in 3:
@@ -1117,6 +1155,8 @@ func _agregar_col(body: StaticBody3D, d: Dictionary) -> void:
 
 ## Seto recortado en el borde este del andador de H-N (en el video se ve junto a los árboles de ficus). Deja huecos de
 ## 8 m cada ≈40 m y frente a las palapas para poder cruzar al jardín central.
+## Seto continuo a lo largo de todo el andador oeste (H-N), un poco hacia el este para dejar el mobiliario (gacetas, bebederos, reciclaje)
+## entre el andador y el seto. Solo se abre donde hay que cruzar: las dos palapas, el ciclopuerto del edificio K y el camino K-F.
 func _setos(lay: Dictionary) -> void:
 	var andador: Dictionary = {}
 	for a in lay["andadores"]:
@@ -1124,25 +1164,38 @@ func _setos(lay: Dictionary) -> void:
 			andador = a
 	if andador.is_empty():
 		return
-	var x: float = andador["x1"] + 0.45
-	var z: float = andador["z1"] - 6.0
-	var fin: float = andador["z0"]
-	var huecos: Array = []
+	var x: float = float(andador["x1"]) + 2.2
+	var ini: float = float(andador["z1"]) - 6.0
+	var fin: float = float(andador["z0"])
+	var aberturas: Array = []   # [z_a, z_b] con z_a < z_b
 	for p in lay["palapas"]:
-		huecos.append(float(p["z"]))
-	while z > fin:
-		var largo := minf(32.0, z - fin)
-		var centro := z - largo / 2.0
-		var libre := true
-		for h in huecos:
-			if absf(h - centro) < largo / 2.0 + 5.0:
-				libre = false
-		if libre:
-			var seto := box("Seto", Vector3(x, 0.45, centro), Vector3(0.9, 0.9, largo), Color(0.16, 0.38, 0.2))
-			for hijo in seto.get_children():
-				if hijo is MeshInstance3D:
-					(hijo as MeshInstance3D).material_override = Texturas.material_seto(Color(0.16, 0.38, 0.2))
-		z -= largo + 8.0
+		if float(p["x"]) < 20.0:
+			aberturas.append([float(p["z"]) - 3.5, float(p["z"]) + 3.5])
+	for cp in RegistroCampus.ciclopuertos():
+		var cc: Vector3 = cp["centro"]
+		if cc.x < 20.0:
+			aberturas.append([cc.z - 4.0, cc.z + 4.0])
+	for a2 in lay["andadores"]:
+		if a2["id"] == "camino_k_f":
+			aberturas.append([float(a2["z0"]) - 1.2, float(a2["z1"]) + 1.2])
+	aberturas.sort_custom(func(p1, p2): return float(p1[0]) < float(p2[0]))
+	var cursor := fin
+	var tramos: Array = []
+	for ab in aberturas:
+		if float(ab[0]) > cursor:
+			tramos.append([cursor, minf(float(ab[0]), ini)])
+		cursor = maxf(cursor, float(ab[1]))
+	if cursor < ini:
+		tramos.append([cursor, ini])
+	for t in tramos:
+		var largo: float = float(t[1]) - float(t[0])
+		if largo < 1.0:
+			continue
+		var seto := box("Seto", Vector3(x, 0.45, (float(t[0]) + float(t[1])) / 2.0), Vector3(0.9, 0.9, largo), Color(0.16, 0.38, 0.2))
+		seto.set_meta("seto", true)
+		for hijo in seto.get_children():
+			if hijo is MeshInstance3D:
+				(hijo as MeshInstance3D).material_override = Texturas.material_seto(Color(0.16, 0.38, 0.2))
 
 func _en_peatonal(x: float, z: float) -> bool:
 	for r in _peatonal:

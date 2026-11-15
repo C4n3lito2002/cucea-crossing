@@ -19,9 +19,9 @@
 		},
 		{
 			"id": "ciber",
-			"nombre": "Ciclopuerto · Ciberjardín y CERI",
-			"x": 52.0,
-			"z": -206.5
+			"nombre": "Ciclopuerto · K",
+			"x": 2.0,
+			"z": -198.0
 		}
 	],
 	"jardin_central": {
@@ -53,21 +53,21 @@
 	"mobiliario": {
 		"descripcion": "Mobiliario y puntos de identidad del campus (x, z en metros; yaw en grados = rotation.y de la pieza, cuyo frente/cara legible mira a +z local: yaw -90 = mira al oeste, 90 = mira al este; los fotógrafos NPC miran a -z local). Siempre fuera de los andadores para no estorbar a peatones ni scooters.",
 		"letras_cucea": {
-			"nota": "PROVISIONAL: las letras no están marcadas en los mapas 2D; van más al fondo, en la plaza central frente al Ciber Jardín (pendiente: punto exacto del dueño del proyecto).",
-			"x": 40.0,
-			"z": -187.0,
+			"nota": "Ronda 9: el dueño pidió la contraesquina del Ciberjardín y el Auditorio Central (hueco entre ambos, junto al eje norte). Coordenada estimada con el mapa; ajustable aquí.",
+			"x": 53.0,
+			"z": -232.0,
 			"yaw": 0.0,
 			"ancho": 9.0
 		},
 		"fotografos": [
 			{
-				"x": 37.5,
-				"z": -180.0,
+				"x": 50.5,
+				"z": -225.0,
 				"yaw": 0.0
 			},
 			{
-				"x": 42.5,
-				"z": -180.0,
+				"x": 55.5,
+				"z": -225.0,
 				"yaw": 0.0
 			}
 		],
@@ -106,7 +106,7 @@
 			},
 			{
 				"x": -5.2,
-				"z": -190.0,
+				"z": -211.0,
 				"yaw": -90.0
 			},
 			{
@@ -116,7 +116,7 @@
 			},
 			{
 				"x": 89.4,
-				"z": -190.0,
+				"z": -197.0,
 				"yaw": 90.0
 			}
 		],
@@ -327,6 +327,23 @@
 		"repartidores_scooter": true,
 		"letras_cucea": true
 	},
+	"bardas_cemento": {
+		"descripcion": "Bardas bajas de concreto (ronda 9). `puntos` = polilínea [x, z] en metros; alto y grueso en metros. Se editan aquí sin tocar código.",
+		"alto": 1.1,
+		"grueso": 0.3,
+		"tramos": [
+			{
+				"id": "entrada_a_edificio_b",
+				"nota": "Del pórtico de la entrada, por el lado este del andador techado hasta el cruce central y, siguiéndolo por su lado sur, hasta el andador este frente al edificio B. ESTIMADA con el mapa (el dueño la señaló en una captura): ajustar los puntos si cambia.",
+				"puntos": [[-4.2, -12.0], [-4.2, -88.6], [89.9, -88.6]]
+			},
+			{
+				"id": "sur_edificio_h",
+				"nota": "Barda del lado sur del edificio H, entre su espina y el estacionamiento SO.",
+				"puntos": [[-124.0, -91.0], [-19.0, -91.0]]
+			}
+		]
+	},
 	"spawn_inicio": {
 		"descripcion": "Dónde aparece el jugador al empezar: en la ENTRADA PRINCIPAL del Periférico, bajo el pórtico y de frente a los 6 torniquetes (yaw en grados; 0 = mira a −z, hacia el campus).",
 		"x": -11.1,
@@ -347,8 +364,8 @@
 		"segundos_abierto": 6.0
 	},
 	"cafeterias": [
-		{"nombre": "Cafetería de los cholos", "x": 108.0, "z": -177.0, "yaw": 90.0, "nota": "Ícono de Apple Maps junto al módulo F (posición aproximada)."},
-		{"nombre": "Ulises pizzas", "x": 108.0, "z": -150.0, "yaw": 90.0, "nota": "Ícono de Apple Maps entre los módulos E y D (posición aproximada)."},
+		{"nombre": "Cafetería de los cholos", "x": 116.0, "z": -177.0, "yaw": 90.0, "nota": "Ícono de Apple Maps junto al módulo F (posición aproximada)."},
+		{"nombre": "Ulises pizzas", "x": 116.0, "z": -150.0, "yaw": 90.0, "nota": "Ícono de Apple Maps entre los módulos E y D (posición aproximada)."},
 		{"nombre": "Tacos Don Atlas", "x": 190.0, "z": -66.0, "yaw": 180.0, "nota": "Ícono de Apple Maps en el patio entre los módulos A y B (posición aproximada)."},
 		{"nombre": "The Coffee", "x": 61.0, "z": -105.0, "yaw": 0.0, "nota": "PROVISIONAL: ícono «The Coffee» de la captura de Apple Maps (mapas cucea/captura_02.png). Posición interpolada con las anclas Caffe O Le (27, -181) y Tacos Don Atlas (190, -66): ≈1.49 m/px en ambos ejes."}
 	],

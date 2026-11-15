@@ -303,6 +303,9 @@ static func acceso() -> Dictionary:
 static func cafeterias() -> Array:
 	return datos()["cafeterias"]
 
+static func bardas_cemento() -> Dictionary:
+	return datos()["bardas_cemento"]
+
 static func smart() -> Dictionary:
 	return datos()["smart"]
 

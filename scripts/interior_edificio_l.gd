@@ -58,7 +58,7 @@ func construir() -> void:
 	for i in 22:
 		_caja("Tablilla", Vector3(-14.4 + i * 0.5, 2.0, -FONDO / 2.0 + 0.05), Vector3(0.28, 3.6, 0.08), madera.lightened(0.08 * float(i % 3)), false, 0.0, 0.55)
 	_caja("LetreroEdificio", Vector3(-8.5, 3.55, -FONDO / 2.0 + 0.14), Vector3(5.2, 0.7, 0.04), Color(0.1, 0.1, 0.12), false, 0.0, 0.5)
-	_texto("EDIFICIO L", Vector3(-8.5, 3.65, -FONDO / 2.0 + 0.18), 130, 0.0, Color(1.0, 0.85, 0.55), 0.007)
+	_texto("L", Vector3(-8.5, 3.65, -FONDO / 2.0 + 0.18), 130, 0.0, Color(1.0, 0.85, 0.55), 0.007)
 	_texto("Administración · Aula Magna", Vector3(-8.5, 3.3, -FONDO / 2.0 + 0.18), 48, 0.0, Color(0.95, 0.92, 0.85), 0.006)
 	# recepción de madera con tapa de mármol
 	_caja("RecepcionCuerpo", Vector3(-8.5, 0.55, -3.0), Vector3(4.6, 1.1, 1.0), oscuro, true, 0.0, 0.5)

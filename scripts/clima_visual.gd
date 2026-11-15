@@ -9,6 +9,8 @@ var techos: Array[Rect2] = []   # zonas cubiertas sin colisión de techo (p. ej.
 var cubierto := false
 
 var _gotas: GPUParticles3D
+var _techo_lluvia: GPUParticlesCollisionHeightField3D   # mapa de alturas del escenario: las gotas que llegan a un techo (o al piso) desaparecen
+var _techo_pos := Vector3(1.0e9, 0.0, 0.0)
 var _nubes: MultiMeshInstance3D
 var _mat_nubes: StandardMaterial3D
 var _charcos: MultiMeshInstance3D
@@ -36,6 +38,7 @@ func _crear_gotas() -> void:
 	pm.initial_velocity_min = 24.0
 	pm.initial_velocity_max = 28.0
 	pm.gravity = Vector3(0, -6, 0)
+	pm.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT   # la lluvia no atraviesa techos, balcones, copas ni sombrillas
 	_gotas.process_material = pm
 	var gota := BoxMesh.new()
 	gota.size = Vector3(0.008, 0.5, 0.008)
@@ -47,6 +50,15 @@ func _crear_gotas() -> void:
 	_gotas.draw_pass_1 = gota
 	_gotas.emitting = false
 	add_child(_gotas)
+	# Colisión con TODO lo que tenga malla visible (techos de módulos, bóveda del andador, palapas, pérgolas, aleros...). Se centra en el jugador
+	# y solo se re-renderiza al saltar de celda de 2 m (el campo de gotas es ±18 m).
+	_techo_lluvia = GPUParticlesCollisionHeightField3D.new()
+	_techo_lluvia.name = "TechosLluvia"
+	_techo_lluvia.size = Vector3(44, 70, 44)
+	_techo_lluvia.resolution = GPUParticlesCollisionHeightField3D.RESOLUTION_1024
+	_techo_lluvia.update_mode = GPUParticlesCollisionHeightField3D.UPDATE_MODE_WHEN_MOVED
+	_techo_lluvia.follow_camera_enabled = false
+	add_child(_techo_lluvia)
 
 func _crear_nubes() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -116,6 +128,10 @@ func _process(_delta: float) -> void:
 			return
 	var p := player.global_position
 	_gotas.global_position = Vector3(p.x, p.y + 14.0, p.z)
+	var celda := Vector3(snappedf(p.x, 2.0), snappedf(p.y, 4.0) + 20.0, snappedf(p.z, 2.0))
+	if celda != _techo_pos:   # el mapa de alturas se re-dibuja solo cuando cambia la celda
+		_techo_pos = celda
+		_techo_lluvia.global_position = celda
 	cubierto = _esta_cubierto(p)
 	Clima.bajo_techo = cubierto
 	_gotas.emitting = Clima.lluvia > 0.03 and not Clima.interior
@@ -125,7 +141,7 @@ func _process(_delta: float) -> void:
 		if Clima.humedad < 0.1:
 			Settings.ahorro_ssr = false    # se rearma al despejar
 		(we as WorldEnvironment).environment.ssr_enabled = Settings.calidad >= 2 and Clima.humedad > 0.25 and not Clima.interior and not Settings.ahorro_ssr
-	_gotas.amount_ratio = clampf(Clima.lluvia, 0.05, 1.0) * (0.12 if cubierto else 1.0)
+	_gotas.amount_ratio = clampf(Clima.lluvia, 0.05, 1.0)
 	# nubes siguen al jugador; color según lluvia y hora; la opacidad crece con la nubosidad
 	_nubes.visible = Clima.nubosidad > 0.03
 	_nubes.global_position = Vector3(p.x, 0.0, p.z)

@@ -192,10 +192,7 @@ func _pisos(lay: Dictionary, cx_o: float, cx_e: float, a_o: float, a_e: float) -
 				var zb: float = ps[i + 1][0]
 				if absf(za - zb) <= 0.3:
 					continue
-				var cerrado := false
-				for tz in torres:
-					if float(tz[1]) > za and float(tz[0]) < zb:
-						cerrado = true
+				var cerrado := false   # (ronda 9: las torres ya tienen paso libre en los pisos 2 y 3: el balcón es continuo)
 				if not cerrado:
 					_arista(ps[i][1], ps[i + 1][1], 3.0)
 		# arcada de planta baja (cubierta): un tramo entre cada par de torres, conectado al andador
