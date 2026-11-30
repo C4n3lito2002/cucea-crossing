@@ -149,7 +149,8 @@ func _draw() -> void:
 		if rp.size.y >= 8.0:
 			var tam := clampi(int(rp.size.y * 0.72), 8, 15)
 			_txt(fuente, rp.position + Vector2(rp.size.x * 0.5 - tam * 0.3, rp.size.y * 0.5 + tam * 0.36), String(mo["id"]), tam, Color(0.1, 0.14, 0.2))
-	if e > 0.9 or modo == "completo":
+	# en el minimapa pequeño (escala baja) los nombres se encimaban y se salían del marco: solo se dibujan si hay espacio
+	if modo == "completo" or (modo == "mini" and e >= 1.4) or (modo != "mini" and e > 0.9):
 		for ed2 in _datos["edificios"]:
 			var tam2 := 10 if modo == "completo" else 11
 			var nombre := String(ed2["nombre"]).split(" — ")[0].split(" / ")[0]

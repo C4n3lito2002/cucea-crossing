@@ -12,7 +12,7 @@ var _mensaje: Label
 var _confirma := ""
 
 func _ready() -> void:
-	layer = 30
+	layer = 70   # por encima del HUD (Lince 60, Horario 58) para que el aviso de clase no se encime al panel de pausa; debajo de las insignias (90)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fondo = ColorRect.new()
 	_fondo.color = Color(0, 0, 0, 0.6)

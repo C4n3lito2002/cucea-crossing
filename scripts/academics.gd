@@ -17,12 +17,12 @@ const DOOR_CLOSES := 15.0 / 60.0
 
 const COURSES := {
 	"alg": {
-		"name": "Algoritmos y estructuras (placeholder)",
+		"name": "Algoritmos y estructuras (materia de ejemplo)",
 		"teacher": "Profa. Carmen",
 		"tasks": {"participacion": "Participación en clase"},
 	},
 	"pro": {
-		"name": "Introducción a la programación (placeholder)",
+		"name": "Introducción a la programación (materia de ejemplo)",
 		"teacher": "Prof. Ramírez",
 		"tasks": {"tarea_entregada": "Tarea de la biblioteca", "practica_lab": "Práctica de laboratorio"},
 	},

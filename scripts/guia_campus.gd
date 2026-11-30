@@ -146,6 +146,8 @@ func _construir_ui() -> void:
 	var vb2 := VBoxContainer.new()
 	hb.add_child(vb2)
 	_hud_titulo = UiStyle.label("", 20, Color(0.75, 0.95, 1.0))
+	# nombres largos (p. ej. "Centro de Recursos Informativos (CERI) — Biblioteca") se parten en dos líneas en vez de salirse de la pantalla
+	_hud_titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hud_dist = UiStyle.label("", 16, Color(1, 1, 1, 0.8))
 	vb2.add_child(_hud_titulo)
 	vb2.add_child(_hud_dist)
@@ -292,13 +294,25 @@ func _process(delta: float) -> void:
 		_rel = wrapf(atan2(-dir.x, -dir.z) - location.player.rotation.y, -PI, PI)
 	_flecha.queue_redraw()
 	_hud.visible = not abierto
-	_hud_titulo.text = "%s" % objetivo["texto"]
+	var nuevo_titulo := "%s" % objetivo["texto"]
+	if _hud_titulo.text != nuevo_titulo:
+		_hud_titulo.text = nuevo_titulo
+		# ancho = el del texto, con tope para no llegar al reloj (arriba a la derecha)
+		var fuente := _hud_titulo.get_theme_font("font")
+		var tam := _hud_titulo.get_theme_font_size("font_size")
+		var ancho := fuente.get_string_size(nuevo_titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		var tope := maxf(180.0, get_viewport().get_visible_rect().size.x * 0.5 - 266.0)
+		_hud_titulo.custom_minimum_size.x = minf(ceilf(ancho) + 4.0, tope)
 	var nota := ""
 	if sig.y > pies.y + 1.0:
 		nota = "  ▲ sube"
 	elif sig.y < pies.y - 1.0:
 		nota = "  ▼ baja"
-	_hud_dist.text = "%d m%s" % [roundi(distancia_ruta), nota]
+	# sin ruta calculada (el grafo no conecta al jugador con el destino) se muestra la distancia en línea recta
+	if ruta.size() < 2:
+		_hud_dist.text = "%d m en línea recta%s" % [roundi(plano), nota]
+	else:
+		_hud_dist.text = "%d m%s" % [roundi(distancia_ruta), nota]
 	_actualizar_migas(delta, pies)
 
 func _actualizar_migas(delta: float, pies: Vector3) -> void:

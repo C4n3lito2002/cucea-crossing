@@ -1,20 +1,13 @@
 extends CanvasLayer
 
 ## Celular "Lince" (tecla P en la historia, O en la exploración libre). Pestañas:
-##  - Horario y Académico (asistencia y calificaciones; los datos del horario de la historia son PLACEHOLDER).
+##  - Horario y Académico (asistencia y calificaciones; el horario sale de Horario.HORARIO).
 ##  - Mapa: mapa completo del campus dibujado desde los datos (RegistroCampus); clic en un módulo, edificio, palapa o ciclopuerto
 ##    traza la ruta con la guía del campus.
 ##  - Galería: miniaturas y visor de las capturas del Modo Foto (user://fotos/).
 ##  - Música: Automático (según clima y hora) o forzar Día luminoso, Noche contemplativa o Lluvia íntima.
 ## Todo cabe en 1280×720: el contenido de cada pestaña tiene alto acotado y se desplaza si hace falta.
 
-const HORARIO := {
-	"Lunes": ["08:00  Aula L-104  ·  Algoritmos (placeholder)"],
-	"Martes": ["08:00  Aula L-104  ·  Profa. Carmen (placeholder)"],
-	"Miércoles": ["10:00  Aula L-104  ·  Prof. Ramírez (placeholder)"],
-	"Jueves": ["09:00  Laboratorio L-106  ·  Práctica (placeholder)"],
-	"Viernes": ["Sin clases · Proyecto de equipo (placeholder)"],
-}
 const CARPETA_FOTOS := "user://fotos"
 const MAX_FOTOS := 48
 const MODOS_MUSICA := [["auto", "Automático (clima y hora)"], ["luminosa", "Día luminoso"], ["noche", "Noche contemplativa"], ["intima", "Lluvia íntima"]]
@@ -71,7 +64,7 @@ func _build() -> void:
 	st.set_corner_radius_all(28)
 	st.set_content_margin_all(18)
 	_panel.add_theme_stylebox_override("panel", st)
-	_panel.custom_minimum_size = Vector2(660, 0)
+	_panel.custom_minimum_size = Vector2(720, 0)
 	center.add_child(_panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
@@ -79,18 +72,22 @@ func _build() -> void:
 	vb.add_child(_label("Lince", 26, Color(0.95, 0.75, 0.25)))
 
 	tabs = TabContainer.new()
-	tabs.custom_minimum_size = Vector2(620, 400)
-	tabs.add_theme_font_size_override("font_size", 14)
+	tabs.custom_minimum_size = Vector2(680, 400)
+	tabs.add_theme_font_size_override("font_size", 16)
 	vb.add_child(tabs)
 
 	var horario_sc := UiStyle.scroll(0.0)
 	horario_sc.name = "Horario"
 	var horario := VBoxContainer.new()
 	horario.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for dia in HORARIO:
-		horario.add_child(_label(dia, 20))
-		for clase in HORARIO[dia]:
-			horario.add_child(_label("   " + clase, 16, Color(1, 1, 1, 0.75)))
+	# mismos datos que el recordatorio y el Kardex (Horario.HORARIO): una sola fuente para el horario
+	for d in range(Horario.DIAS.size()):
+		horario.add_child(_label(Horario.DIAS[d], 20))
+		for c in Horario.HORARIO[d]:
+			var h := String(c[0]).split(":")
+			var fin := int(h[0]) * 60 + int(h[1]) + roundi(float(c[1]) * 60.0)
+			var linea := "   %s–%02d:%02d  %s  ·  %s" % [c[0], fin / 60, fin % 60, c[3], c[2]]
+			horario.add_child(_label(linea, 16, Color(1, 1, 1, 0.75)))
 	horario_sc.add_child(horario)
 	tabs.add_child(horario_sc)
 
@@ -242,7 +239,7 @@ func refrescar_galeria() -> void:
 		pie.custom_minimum_size = Vector2(138, 0)
 		pie.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		pie.max_lines_visible = 2
-		pie.add_theme_font_size_override("font_size", 10)
+		pie.add_theme_font_size_override("font_size", 14)
 		pie.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0, 0.9))
 		celda.add_child(pie)
 		_rejilla.add_child(celda)
