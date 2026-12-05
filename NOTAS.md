@@ -481,3 +481,27 @@ Cris envió dos videos más (Safari, sin coordenadas) del pasillo principal y de
   Si hay un punto concreto que aún bloquea, necesito su (x, z) y piso.
 - **E2E: 893 comprobaciones, 0 fallas, 82 s.** Auditoría de accesos: 126 puertas de planta baja + 252 de pisos altos (378), 0 malas. Auditoría z-fighting sin pares visibles nuevos.
 - Capturas: `docs/ronda10_*.png`.
+
+## Ronda 11+ (15-nov → 30-nov-2026) — reconstruida desde git
+> Escrita el 05-dic-2026 a partir del historial local de la rama `claude`, no de la sesión que hizo el trabajo. En ese rango hay **un solo commit**; entre la Ronda 10 (`0056e52`, 14-nov) y él no hay más. Marcas: **[msg]** = lo dice el mensaje del commit; **[diff]** = inferido leyendo el diff.
+
+### `8137bba` · 30-nov-2026 (01:00 UTC) · «Poppins como fuente por defecto, horario unico en Lince y arreglos de HUD»
+- **Fuente Poppins** [msg] — `fonts/Poppins-Medium.ttf`, `fonts/Poppins-Bold.ttf` (+ `.import`) y `fonts/OFL.txt` (licencia libre SIL OFL). `project.godot` gana la sección `[gui]` con `theme/custom_font="res://fonts/Poppins-Medium.ttf"`: toda la UI usa Poppins Medium por defecto [diff]. **Poppins-Bold se agregó pero ningún script ni escena la referencia todavía** [diff].
+- **Lince usa el horario real del juego** [msg] — `scripts/lince_app.gd`: se borró la constante `HORARIO` de ejemplo (L-104/L-106, «placeholder») y la pestaña Horario ahora recorre `Horario.DIAS` / `Horario.HORARIO` (de `scripts/horario_cucea.gd`, `class_name Horario`), la misma fuente que el recordatorio y el Kardex. Cada línea muestra «inicio–fin  lugar · materia»; el fin se calcula con la duración de la clase (p. ej. 1.5 h) [diff]. Además el celular se ensanchó (panel 660 → 720 px, pestañas 620 → 680 px), letra de pestañas 14 → 16 y pie de fotos de la galería 10 → 14 [diff, no lo dice el mensaje].
+- **Guía del campus** [msg] — `scripts/guia_campus.gd`: el título de la tarjeta de navegación usa autowrap (nombres largos como «Centro de Recursos Informativos (CERI) — Biblioteca» se parten en dos líneas) y su ancho se limita a media pantalla − 266 px (mín. 180) para no tapar el reloj; solo se recalcula cuando cambia el texto. Si no hay ruta (el grafo no conecta al jugador con el destino) muestra «N m en línea recta» en vez de la distancia de ruta [diff].
+- **Menú de pausa encima del HUD** [msg] — `scripts/pause_menu.gd`: `layer` 30 → 70 (por encima de Lince 60 y Horario 58, debajo de insignias 90), para que el aviso de clase no se encime al panel de pausa [diff].
+- **Minimapa sin nombres encimados** [msg] — `scripts/mapa_campus.gd`: en modo `mini` los nombres de edificios solo se dibujan con escala ≥ 1.4; en `completo` siempre; en otros modos con escala > 0.9 (como antes) [diff].
+- **«placeholder» → «ejemplo»** [msg] — `scripts/academics.gd`: los nombres de las materias `alg` y `pro` ahora dicen «(materia de ejemplo)» [diff]. Quedan «placeholder» solo en comentarios de código y en `placeholder_text` de campos de texto (propiedad de Godot), no en textos visibles al jugador [diff].
+- **Extra no mencionado** [diff]: 10 archivos `docs/ronda10_*.png.import` (los `.import` que Godot generó para las capturas de la Ronda 10). Sin cambios en escenas `.tscn` ni en `data/*.json`.
+- El commit no trae resultado de E2E en el mensaje; ver la verificación de abajo.
+
+### Verificación 2026-12-05
+- `bash tools/run_e2e.sh` (sin flags) sobre `8137bba`: **RESULTADO: OK — 893 comprobaciones PASS, 0 FAIL**, salida 0, **82.5 s** de reloj. Igual que la línea base de la Ronda 10 (893 / 0, 82 s): el commit no agregó ni quitó comprobaciones.
+- Mensajes del motor en la salida: 4 × `ERROR: Lambda capture at index 0 was freed. Passed "null" instead.` en `until()` (`tools/e2e_flow.gd:45`), durante las pruebas de portada/Continuar y Reiniciar Semestre (la lambda captura un objeto que se libera al cambiar de escena); 1 × `WARNING: 14 ObjectDB instances were leaked at exit`. No hacen fallar ninguna comprobación. Log completo: `/tmp/e2e_ronda11.log` (temporal, se borra al reiniciar la Mac).
+
+### Pendientes / dudas
+- No se sabe si los 4 errores de «Lambda capture» y la fuga de 14 objetos ya salían en la Ronda 10 (las notas solo guardaron el conteo). Parecen del script de prueba, no del juego; conviene revisar `until()` en una ronda futura.
+- `Poppins-Bold.ttf` está en el repo sin uso: falta decidir si los títulos la usan.
+- El E2E no comprueba visualmente lo de esta ronda (fuente, ancho de la tarjeta de la guía, minimapa, capa del menú de pausa): solo que nada se rompió. Falta revisarlo jugando.
+- Las materias de `academics.gd` (`alg`, `pro`) siguen siendo de ejemplo y no coinciden con las del horario de `horario_cucea.gd` (Big Data, Redes, etc.).
+- `8137bba` sigue sin subir a `origin/claude`.
